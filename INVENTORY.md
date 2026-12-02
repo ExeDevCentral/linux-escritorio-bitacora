@@ -65,19 +65,19 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 
 - **Kernel / Sysctl (`/etc/sysctl.d/`):**
   - `50-cursor.conf` — unprivileged user namespaces support for Cursor
-  - `98-network-security.conf` — TITAN Security (ICMP/network hardening)
-  - `99-ip-forward.conf` — `net.ipv4.ip_forward = 1` (Wi-Fi hotspot routing)
-  - `99-ryzen-gaming.conf` — TITAN Performance (Ryzen 5 8500G + TCP BBR + Wine/Proton)
+  - `98-network-security.conf` — TITAN Security (ICMP/network hardening, `kexec_load_disabled = 1`)
+  - `99-ryzen-gaming.conf` — TITAN Performance (Ryzen 5 8500G + TCP BBR/CAKE + Wine/Proton + `ip_forward = 1` for Docker/Hotspot)
 - **Boot / UKI / Dracut (`/etc/kernel/`, `/etc/dracut.conf.d/`):**
-  - `/etc/kernel/cmdline` & `/etc/dracut.conf.d/99-matrix-cmdline.conf` — synchronized full UKI kernel command line including `rw root=UUID=...`, Plymouth `quiet splash`, and AppArmor LSM stack
+  - `/etc/kernel/cmdline` & `/etc/dracut.conf.d/99-matrix-cmdline.conf` — synchronized full UKI kernel command line (`nowatchdog rw root=UUID=... quiet splash zswap.enabled=0 lsm=landlock,lockdown,yama,integrity,apparmor,bpf`)
   - `/etc/kernel/install.conf` (`0644`, `layout=uki`)
   - `/etc/kernel/install.d/{50-dracut-kifd,50-dracut-fallback,90-loaderentry-kifd,90-loaderentry-fallback}.install -> /dev/null` — masked duplicate non-UKI hooks
 - **Kernel Modules (`/etc/modprobe.d/`, `/etc/modules-load.d/`):**
   - `amdgpu.conf` — `ppfeaturemask=0xffffffff`
   - `8188eu.conf` + `blacklist-rtl8xxxu.conf` — stable USB Wi-Fi driver with power saving disabled
-  - `zswap.conf` — `enabled=0` (in favor of `zstd` ZRAM)
+  - `blacklist-watchdog.conf` — blocks AMD hardware watchdog (`sp5100_tco`)
+  - `blacklist-legacy-netfilter.conf` — blocks deprecated netfilter helpers (`nf_conntrack_irc`, `pptp`, `h323`)
   - `snd-hda-intel-ultra.conf` (`power_save=0`) + `usbhid-1000hz.conf` (`1ms` USB polling)
-  - `/etc/modules-load.d/bbr.conf` — `tcp_bbr` + `sch_fq` (fixes early-boot `systemd-sysctl` `default_qdisc` error)
+  - `/etc/modules-load.d/bbr.conf` — `tcp_bbr` + `sch_cake` + `sch_fq` (fixes early-boot `systemd-sysctl` `default_qdisc` error)
   - `/etc/conf.d/wireless-regdom` — `WIRELESS_REGDOM="AR"`
 - **udev Rules (`/etc/udev/rules.d/`):**
   - `51-microcontrollers-mtk.rules` — ESP32 / CP210x / MediaTek
