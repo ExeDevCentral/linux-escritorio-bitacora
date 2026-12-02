@@ -310,3 +310,33 @@ Major standardization and system hardening session (`02:47 – 03:03`):
   - **Shader Load Time:** **`< 1 second`** (zero Steam Fossilize replay wait; `645 MiB` pre-compiled RADV cache on NVMe).
   - **In-Game Performance:** **`120–150 real FPS`** (`~6.6–8.3 ms` frametime, `2799 MHz` Radeon 740M, `5.08 GHz` Zen 4, `sRGB` Direct Scanout + `AllowTearing=true`).
   - **Anti-Cheat & Compatibility:** **100% Native Linux (`Steam Linux Runtime 3.0`) with VAC verified**, while all Windows Steam titles default globally to `Proton-CachyOS 11` (`NTSYNC`).
+
+---
+
+## 2026-12-02 — Post-Reboot Emergency Mode Forensic RCA (Orphan UKI `7.3.6-arch1-1` + `reparar-linux` / `modprobe` Bugs)
+
+### 1. Incident Timeline (Verified via `journalctl` & `/var/log/pacman.log`)
+- **2026-12-01 `05:41`:** `pacman -Syu` upgraded `linux` (`7.3.6-arch1-1` → `7.3.6-arch1-2`) while `7.3.6-arch1-1` was still running. `kernel-modules-hook` (`10-linux-modules-post.hook`) temporarily restored `/usr/lib/modules/7.3.6-arch1-1/` (including `vmlinuz`) for the live session.
+- **2026-12-01 `05:49`:** Running `reinstall-kernels` while the restored `/usr/lib/modules/7.3.6-arch1-1/vmlinuz` still existed recreated an orphan UKI `/efi/EFI/Linux/68d2576fbfae4bdf976f4dc7854d0f10-7.3.6-arch1-1.efi`. After rebooting, `linux-modules-cleanup.service` deleted `/usr/lib/modules/7.3.6-arch1-1/`, leaving the `.efi` binary orphaned on the ESP without matching kernel modules.
+- **2026-12-02 `03:35–03:36`:** `reparar-linux` ran, printed the orphan `7.3.6-arch1-1.efi` alongside `7.3.6-arch1-2.efi` and `6.18.66-1-lts.efi`, did **not** prune orphan UKIs, ran `reinstall-kernels` **before** applying `blindaje-seguridad` (`/etc/modprobe.d/*`), and pinned an exact kernel filename in EFI NVRAM via `bootctl set-default`.
+- **2026-12-02 `03:41:29` (Boot `-1`):** System booted `Linux 7.3.6-arch1-1` (old cmdline `nvme_load=YES`). Because `/usr/lib/modules/7.3.6-arch1-1/` no longer existed:
+  - `zram-generator` failed (`modprobe zram` exit 1) → timeout waiting for `/dev/zram0`.
+  - `systemd-modules-load` failed on every module (`sch_cake`, `tcp_bbr`, `ntsync`, `sch_fq`, `i2c_dev`, `uinput`, etc.).
+  - Mounting `/efi` failed with `mount: /efi: unknown filesystem type 'vfat'` → `local-fs.target` failed → dropped directly into **Emergency Mode**.
+- **2026-12-02 `03:50–03:53`:** User rescued the machine via **Ventoy** chroot, rebuilt valid UKIs (`depmod` mtime `03:50`), removed the orphan `7.3.6-arch1-1.efi`, and booted cleanly into `7.3.6-arch1-2` (`Boot 0`, 0 failed systemd units).
+
+### 2. Additional Active Bug Found in Boot `0`
+- `/etc/modprobe.d/blacklist-legacy-netfilter.conf` used `install nf_conntrack_{irc,pptp,h323} /bin/false`, causing `NetworkManager` (`nm-shared` hotspot) to log 3 `<error>` entries on every boot when running `/usr/bin/modprobe --use-blacklist nf_nat_{irc,pptp,h323}` (exit code 1 instead of clean skip).
+
+### 3. Permanent Guardrails Applied to Scripts (`~/.local/bin/`)
+- **`~/.local/bin/reparar-linux`:**
+  1. Applies `blindaje-seguridad --post-hook` **before** rebuilding UKIs so `dracut` packages up-to-date `/etc/modprobe.d/*` and `/etc/sysctl.d/*`.
+  2. Replaces blind `reinstall-kernels` with per-kernel `kernel-install add` strictly gated on `pacman -Qo /usr/lib/modules/<kver>/vmlinuz` + `modules.dep` (immune to `kernel-modules-hook` temporary backups).
+  3. Automatically prunes orphan UKIs in `/efi/EFI/Linux/` (only after verifying ≥1 valid pacman-owned UKI exists).
+  4. Replaces hardcoded NVRAM version pins with a dynamic `systemd-boot` glob (`<machine-id>-*-arch*.efi`).
+- **`~/.local/bin/blindaje-seguridad`:**
+  1. Replaced `install ... /bin/false` with clean `blacklist` directives in `blacklist-watchdog.conf` and `blacklist-legacy-netfilter.conf` (`nf_conntrack_*` + `nf_nat_*`) so `modprobe --use-blacklist` exits `0` with zero journal errors.
+  2. Replaced `reinstall-kernels` in section `[8/9]` with pacman-owned `kernel-install add`.
+- **`~/.local/bin/titan-doctor`:**
+  1. Reads `LoaderEntries` directly from `/sys/firmware/efi/efivars/` (no root required) and flags any orphan UKI whose kernel lacks `pacman -Qo` + `modules.dep` as `[FALLO]`.
+  2. Flags hardcoded NVRAM `Default Entry` pins and active `modprobe '/bin/false'` errors in `journalctl -b 0`.
