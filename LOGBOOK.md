@@ -340,3 +340,13 @@ Major standardization and system hardening session (`02:47 – 03:03`):
 - **`~/.local/bin/titan-doctor`:**
   1. Reads `LoaderEntries` directly from `/sys/firmware/efi/efivars/` (no root required) and flags any orphan UKI whose kernel lacks `pacman -Qo` + `modules.dep` as `[FALLO]`.
   2. Flags hardcoded NVRAM `Default Entry` pins and active `modprobe '/bin/false'` errors in `journalctl -b 0`.
+
+### 4. Evening Follow-Up (`18:37`): Broken `kernel-install` UKI Pipeline After `07:30` Reinstall + `AnimationDurationFactor=2` Desktop Slowness
+- **Root Causes Found:**
+  1. **Broken UKI Generator (`kernel-install`):** At `07:15–07:30`, switching `mkinitcpio` → `kernel-install-for-dracut` recreated the 0-byte package-owned mask `/etc/kernel/install.d/50-dracut.install` while `50-dracut-kifd.install -> /dev/null` remained masked. Result: `kernel-install inspect` had **zero** `50-dracut` plugins, `blindaje-seguridad.service` failed on boot (`Error: /usr/lib/modules/6.18.66-1-lts/vmlinuz is missing .efi suffix.`, `8.15 s` delay), and `systemd-boot` showed unmanaged `linux.efi` / `linux-lts.efi` (`10.92 s` loader delay because NVRAM glob `68d2576fbfae4bdf976f4dc7854d0f10-*-arch*.efi` did not match).
+  2. **Slow-Motion Desktop UI:** `~/.config/kdeglobals` had `AnimationDurationFactor=2` (set `04:12:53`), making all Plasma/KWin transitions run ~2.66× slower than the tuned `0.75` setting.
+- **Fixes Applied:**
+  - Restored `AnimationDurationFactor=0.75` in `~/.config/kdeglobals` and reloaded KWin live (`qdbus6 org.kde.KWin /KWin reconfigure`).
+  - Hardened `~/.local/bin/reparar-linux` and `~/.local/bin/blindaje-seguridad` to create an upgrade-proof symlink `/etc/kernel/install.d/50-dracut-uki.install -> /usr/lib/kernel/install.d/50-dracut.install` (untouched by `kernel-install-for-dracut` updates), safely prune legacy `linux.efi` / `linux-lts.efi` only after all pacman-owned `${MACHINE_ID}-${kver}.efi` UKIs pass `objcopy` verification, and reset/restart `blindaje-seguridad.service`.
+  - Updated `~/.local/bin/titan-doctor` to flag missing `50-dracut` plugins in `kernel-install inspect` and unmanaged legacy `.efi` entries.
+  - Pending single root elevation by user: run `reparar-linux` to apply the `/etc/kernel/install.d/` + `/efi/EFI/Linux/` UKI rebuild and clear `blindaje-seguridad.service`.
