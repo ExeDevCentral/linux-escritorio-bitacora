@@ -1,6 +1,6 @@
 # System Inventory & Cleanup Plan
 
-Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-11-25**).
+Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-12-02**).
 
 > **Safety rule:** Do not move or delete scripts in `~/.local/bin/` without first updating any symlinks and `systemd` units pointing to them (e.g., `blindaje-seguridad.service` or `baliza-watchdog.service`).
 
@@ -14,11 +14,14 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/instalar-seguridad-y-limpieza` (symlinked from `~/instalar-seguridad-y-limpieza.sh`)
 - `~/.local/bin/limpiar-sistema`
 - `~/.local/bin/optimizar-ryzen`
-- `~/.local/bin/titan-doctor`
+- `~/.local/bin/titan-doctor` (`v3.1`: kernel, red cable, CachyOS, seguridad, XDG/KDE/GTK bookmarks, permisos y actualizaciones)
 - `~/.local/bin/titan-hardware-root`
-- `~/.local/bin/titan-oneclick`
+- `~/.local/bin/titan-oneclick` (`v3.1`: incluye `titan-rutas --all` y purga de artefactos `~/.cache/yay`)
+- `~/.local/bin/titan-rutas` (`v3.1`: unificador XDG, sincronización de bookmarks Dolphin/GTK-3/GTK-4, permisos seguros e Inbox 24h en `~/Downloads`)
+- `~/.local/bin/titan-git-autopush` (`v1.0` + `titan-git-autopush.timer` cada 2h: sincronización y auto-push seguro hacia GitHub para `~/Proyectos/*` con guardrails anti-secretos/binarios y configuración en `~/.config/titan-git-autopush.conf`)
+- `~/.local/bin/titan-mouse-debounce` (`v1.0` + `titan-mouse-debounce.service`: daemon C `evdev`/`uinput` de latencia 0 ms en pulsación con debounce adaptativo de soltado para microswitch Logitech G203 LIGHTSYNC; fuente en `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`, config en `~/.config/titan-mouse-debounce.conf`)
 - `~/.local/bin/respaldo-usb`
-- `~/.local/bin/centro_de_control.py`
+- `~/.local/bin/centro_de_control.py` (`v3.1`: accesos directos `[shots]`, `[dl]` y `[ordenar]`)
 
 ### Networking & Wi-Fi Hotspot
 - `~/.local/bin/baliza` (aliased via symlinks as `airforge` and `hotspot`)
