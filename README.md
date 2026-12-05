@@ -94,4 +94,4 @@ struct system_state {
   * matrix-auto-backup.timer     * xdg-user-dirs.service    * docker-desktop (15s stop cap)
 ```
 
-_Última revisión: 2026-12-04 18:59_
+_Última revisión: 2026-12-05 18:53_
