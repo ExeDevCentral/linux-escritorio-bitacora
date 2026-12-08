@@ -350,3 +350,33 @@ Major standardization and system hardening session (`02:47 – 03:03`):
   - Hardened `~/.local/bin/reparar-linux` and `~/.local/bin/blindaje-seguridad` to create an upgrade-proof symlink `/etc/kernel/install.d/50-dracut-uki.install -> /usr/lib/kernel/install.d/50-dracut.install` (untouched by `kernel-install-for-dracut` updates), safely prune legacy `linux.efi` / `linux-lts.efi` only after all pacman-owned `${MACHINE_ID}-${kver}.efi` UKIs pass `objcopy` verification, and reset/restart `blindaje-seguridad.service`.
   - Updated `~/.local/bin/titan-doctor` to flag missing `50-dracut` plugins in `kernel-install inspect` and unmanaged legacy `.efi` entries.
   - Pending single root elevation by user: run `reparar-linux` to apply the `/etc/kernel/install.d/` + `/efi/EFI/Linux/` UKI rebuild and clear `blindaje-seguridad.service`.
+
+---
+
+## 2026-12-08 — World of Warcraft 3.3.5a (`FMOD Ex 4.09.07` + `Wine 11.23` + `PipeWire 1.6.12`) Audio RCA & Fix
+
+### 1. Forensic Findings (Live Inspection of `Wow.exe` PID `14543`, `SESound.log`, `pw-top` & `journalctl`)
+1. **PipeWire Buffer Exhaustion & Quantum Clamp (`31+` drops in `journalctl --user -u pipewire`):**
+   - `pipewire[3258]` logged `spa.audioconvert: out of buffers on port 0 2` repeatedly during gameplay while `wireplumber[3259]` logged `<WpSiStandardLink> link failed: 1 of 1 PipeWire links failed to activate`.
+   - `~/.config/wireplumber/wireplumber.conf.d/50-alsa-hi-res-low-latency.conf` (`api.alsa.period-size = 256`, `period-num = 4`) clamped `alsa_output.pci-0000_0e_00.6.analog-stereo` (`ALC897`) to `node.max-latency = 512/48000` (`10.67 ms`), preventing the hardware sink from matching WoW's `1024+` quantum while `~/.config/pipewire/pipewire.conf.d/99-studio-quality.conf` forced `default.clock.quantum = 256` (`5.33 ms`) alongside heavy 256-tap sinc resampling (`resample.quality = 10`) and a 15-tap Hilbert PSD stereo upmixer (`channelmix.upmix = true`, `hilbert-taps = 15`).
+2. **`PULSE_LATENCY_MSEC=60` Ignored by `Wine 11.23` (`winepulse.so`) + `99-low-latency-pulse.conf` Starvation:**
+   - Binary inspection (`strings /usr/lib/wine/x86_64-unix/winepulse.so`) confirmed `PULSE_LATENCY_MSEC` is completely ignored in Wine 11.x. Combined with `pulse.default.tlength = 512/48000` and `pulse.min.req = 128/48000` in `99-low-latency-pulse.conf`, WoW received `tlength = 6784 B` and `prebuf = 5764 B` (`5.31 ms` underrun margin vs FMOD's `21.33 ms` `1024`-frame software mixer tick), triggering `30 ms` `prebuf` cutouts under DXVK/MPQ load.
+3. **In-Game `FMOD Ex 4.09.07` & Device Routing Issues (`Config.wtf` + `SESound.log`):**
+   - `WTF/Config.wtf` booted with `Sound_EnableSFX "0"` and `Sound_EnableAmbience "0"` (accidental `Ctrl+S` toggle in a prior session), `Sound_OutputQuality "1"` (`22.05 kHz` Medium internal FMOD mixer), `EnableVoiceChat "1"` (spawning a second idle `FMOD::System` stream pumping silence into PipeWire), and in-session toggles (`06:01–06:14` in `SESound.log`) had enabled `Sound_EnableSoftwareHRTF "1"` and `Sound_EnableReverb "1"` (muffled comb-filtering and software Freeverb distortion in FMOD `4.09.07` under Wine).
+   - `alsa_card.pci-0000_0e_00.1` (Radeon HDMI) was on `pro-audio` profile (exposing 4 bogus `Pro 3/7/8/9` sinks in WoW's audio menu), and `module-stream-restore` attenuated `World of Warcraft` to `76% (-7.15 dB)`.
+
+### 2. Verified Fixes Applied
+- **PipeWire & WirePlumber (`~/.config/pipewire/`, `~/.config/wireplumber/`):**
+  - `99-studio-quality.conf` & `client.conf.d/99-studio-gaming.conf`: set `default.clock.quantum = 512`, `min-quantum = 256`, `resample.quality = 6`, and `channelmix.upmix = false`.
+  - `50-alsa-hi-res-low-latency.conf`: kept `S32LE @ 48000 Hz` (`suspend-timeout = 0`) and raised `api.alsa.period-size = 512` (`4` periods = `2048` frames, `headroom = 256`), unlocking `1024/48000` hardware quantum sync.
+  - `99-low-latency-pulse.conf`: restored safe global `tlength` (`48000/48000`) and added `pulse.rules` matching `World of Warcraft` / `wine-preloader` / `Wow.exe` with `pulse.min.req = 1024/48000` and `pulse.min.quantum = 1024/48000` (`21.33 ms`, verified live via `pw-top`: `R 39 1024` + `R 75 1024`, `ERR 0`, `Volume 100% / 0.00 dB`, `21.31 ms` underrun margin).
+  - Switched Radeon HDMI card from `pro-audio` (4 sinks) to `output:hdmi-stereo` (1 `[VX2457]` sink) with `ALC897 Analog Stereo` pinned as default.
+- **WoW 3.3.5a (`~/.local/bin/jugar-wow` + `WTF/Config.wtf`):**
+  - Added pre-launch CVars enforcing `Sound_EnableAllSound "1"`, `Sound_EnableSFX "1"`, `Sound_EnableAmbience "1"`, `Sound_EnableHardware "0"`, `Sound_EnableSoftwareHRTF "0"`, `Sound_EnableReverb "0"`, `Sound_OutputQuality "2"` (`48 kHz` High), `Sound_NumChannels "64"`, `Sound_OutputDriverName "System Default"`, and `EnableVoiceChat "0"`.
+
+### 3. System-Wide Cinema, Netflix, YouTube & PC Video Mastering (`EasyEffects 8.3.3` + `MPV/Haruna`)
+- **Root Cause Found:** `easyeffects 8.3.3` (`Qt6` rewrite), `lsp-plugins-lv2`, and `calf` were already installed and up-to-date, but `EasyEffects` was **not running**, had no XDG autostart entry, and the legacy Nov 18 preset lived in `~/.config/easyeffects/output/` (EasyEffects 7 path) with negative `Crystalizer` bands and no parametric EQ or dialogue leveler, leaving `~/.local/share/easyeffects/output/` empty. Additionally, `~/.config/mpv/` had no `mpv.conf` for 5.1→2.0 center-channel dialogue downmixing.
+- **Fixes Applied & Verified Live (`pw-top` `ERR = 0`):**
+  - Created [TITAN-Cinema-Netflix-YouTube.json](~/.local/share/easyeffects/output/TITAN-Cinema-Netflix-YouTube.json) (`6`-stage LV2 mastering chain: `8`-band APO Parametric EQ tuned for `ALC897` sub-bass + `280 Hz` mud cut + `2.4–4.6 kHz` vocal clarity + `10.8 kHz` air shelf → Calf `Bass Enhancer` → Calf `Exciter` → LSP Stereo Cinema `Compressor` dialogue leveler → Calf `Stereo Tools` `+12%` soundstage → LSP `-0.8 dBTP` `24-bit` True-Peak `Limiter`) with an explicit **gaming bypass blocklist** (`World of Warcraft`, `Wow.exe`, `wine-preloader`, `wine64-preloader`, `dota2`) so games route directly to `ALC897` (`0 ms` extra latency) while `Firefox` (Netflix/YouTube) and media players route through `easyeffects_sink`.
+  - Added KDE Wayland background autostart (`~/.config/autostart/easyeffects-service.desktop` → `easyeffects --service-mode -w`) and port autoload profiles (`analog-output-lineout` & `analog-output-headphones`).
+  - Created `~/.config/mpv/mpv.conf` (shared by `mpv` and `Haruna`) with native `ao=pipewire`, ITU-R 5.1/7.1→2.0 stereo downmix with `+3 dB` Center (`FC`) dialogue boost, and Radeon 740M `VA-API` (`vo=gpu-next`, `waylandvk`) hardware video decoding.
