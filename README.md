@@ -28,7 +28,7 @@
 | [02] MEMORY        | 32 GiB Dual-Channel DDR5 EXPO    | [OK] 6000 MT/s       |
 |                    | MCLK 3000 MHz / FCLK 2000 MHz    |      + 13.5G ZRAM    |
 +--------------------+----------------------------------+----------------------+
-| [03] GAMING        | Dota 2 Native (VAC) / PoE / WoW  | [FX] r_low_latency=0 |
+| [03] GAMING        | Dota 2 Native (VAC) / WoW 3.3.5a | [FX] r_low_latency=0 |
 |                    | scx_lavd + NTSYNC + NVMe Shaders |      (<1s, 120+ FPS) |
 +--------------------+----------------------------------+----------------------+
 | [04] USB WIFI      | Realtek 8188eu (wlan0 Hotspot)   | [FX] blacklist       |

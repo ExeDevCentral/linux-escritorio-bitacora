@@ -83,7 +83,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
   - `51-microcontrollers-mtk.rules` — ESP32 / CP210x / MediaTek
   - `60-nvme-performance.rules` — `ENV{DEVTYPE}=="disk"`, `scheduler=none`, `read_ahead_kb=256`, `rq_affinity=2`
   - `65-usb-peripherals-lowlatency.rules` — disables USB autosuspend on mouse, keyboard, and webcam
-  - `70-poe-overlays-uinput.rules` — non-root `/dev/uinput` access for Wayland overlays
+  - `70-titan-uinput.rules` — non-root `/dev/uinput` access for `titan-mouse-debounce`
   - `99-logitech-c310.rules` — automatic configuration for Logitech C310 webcam
 - **Networking (`/etc/NetworkManager/conf.d/`):**
   - `00-mac-randomization.conf`
