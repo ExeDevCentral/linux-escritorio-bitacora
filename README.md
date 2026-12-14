@@ -44,8 +44,8 @@
 | [08] BOOT / UKI    | systemd-boot + dracut UKI (x2)   | [FX] root=UUID guard |
 |                    | 7.3.8-arch1-1 & 6.18.67-1-lts    |      + masked kifd   |
 +--------------------+----------------------------------+----------------------+
-| [09] RESCUE USB    | Ventoy Dual-ISO + Portable AI    | [OK] SystemRescue    |
-|                    | EMPEZAR.sh + RESCATE_NOTEBOOK v2 |      13.03 + SHA-256 |
+| [09] RESCUE USB    | Ventoy v4.0 "Conecto y Anda"     | [OK] Auto-Boot 4s +  |
+|                    | REPARAR.sh 1-Clic + KDE Live     |      autorun0 + SHA  |
 +--------------------+----------------------------------+----------------------+
 ```
 
