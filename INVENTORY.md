@@ -91,18 +91,16 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 
 ---
 
-## 3. Detected Clutter (Pending Gradual Cleanup)
+## 3. Folder Hygiene & Deduplication Audit (Completed 2026-12-13)
 
-1. **Duplicate symlinks in `~/` (`$HOME`):**
-   - `~/actualizar-todo.sh`, `~/aplicar-seguridad-root.sh`, `~/instalar-seguridad-y-limpieza.sh`, and `~/optimizacion/aplicar-optimizacion-sistema.sh` point to scripts already located in `~/.local/bin/` (in `$PATH`).
-2. **`~/optimizacion/` directory:**
-   - Contains `backups/`, `obsoleto/`, `backup-addons-20261024-1334/`, and `backup-blizzard-addons/` mixed in the user's home directory.
-3. **`~/Descargas/` directory (68 items, ~3.4 GB):**
-   - Already-applied or heavy installers: `docker-desktop-x86_64.pkg.tar.zst` (644 MB), `Antigravity.tar.gz` (175 MB), and `Antigravity (1).tar.gz` (175 MB).
-   - Duplicate files: `MATEMATICA-Cursillo-Ingreso-Nivel-Superior-2027.pdf` and `(1).pdf`; `B2B_digital_strategy_outreach_guide_4c577bfa_1080p.mp4` and `(1).mp4`.
-   - Already-extracted archives (`addon-file-24159-6ac28f23cee06.zip`, `AddOns(1).rar`, `ExequielEchevarria.zip`).
-   - Personal/sensitive documents mixed with temporary downloads (`dni_frente.jpg`, `dni_dorso.jpg`, `Mozilla-Recovery-Key_...txt`).
-4. **Loose scripts in `~/Proyectos/`:**
-   - Multiple push/automation scripts at the root of `~/Proyectos/` (`auto_pusher_*.py`, `push_*.py`, `runner_30_pushes.py`, `GUIA_LEVANTAR_SERVIDORES.md`) outside a dedicated directory.
-5. **Working directories in `~/` outside `~/Proyectos/`:**
-   - `~/android_audit`, `~/lineageos_poco_c65`, `~/mtkclient`, `~/c-practica`.
+1. **`~/` (`$HOME`) Root Cleanup:**
+   - Removed broken symlink `~/.steampath` and empty `~/practicas-sysadmin`.
+   - Consolidated `~/backup-pre-rice` and `~/backup-usb-espejo` under `~/optimizacion/` and archived loose `~/warmane` notes to `~/Documents/Warmane`.
+2. **`~/.local/bin/` (`$PATH` Hygiene):**
+   - Archived `jugar-wow.bak-*` and `old_node_backup/` into `~/.local/share/titan-backups/local-bin-archive/` and purged `__pycache__/`.
+3. **`~/Downloads/`, `~/Documents/`, `~/Pictures/`, `~/Videos/`, `~/Music/`:**
+   - Moved orphaned DigiKam SQLite databases (`digikam4.db`, `recognition.db`, `similarity.db`, `thumbnails-digikam.db`) out of `~/Pictures/` into `~/.local/share/digikam/` and updated `~/.config/digikamrc` (eliminating stale `/home/exeq/Imágenes/` path).
+   - Fixed stale Spanish XDG paths in Deluge (`~/.config/deluge/`) and Android Emulator (`Emulator.conf`).
+   - Removed 100% empty folder trees (`~/Downloads/_Comprobantes`, `~/Documents/Codex`, `~/Documents/Cline`, `~/Documents/Proyecto predeterminado`, `~/Videos/Descargas_Videos`, `~/Videos/oct 30 - 23_50`, `~/Music/WhatsApp_Audios`), fixed malformed backslash filename (`Cuadernillo2027IPS.pdf`), deduplicated byte-identical SHA-256 `(1)` files, and purged `7.2 GiB` of AUR build cache in `~/.cache/yay`.
+4. **`~/Proyectos/` Root Cleanup:**
+   - Moved loose legacy automation scripts (`auto_pusher_*.py`, `push_*.py`, `runner_30_pushes.py`, `GUIA_LEVANTAR_SERVIDORES.md`) into `~/Proyectos/_scripts-archivo/`.

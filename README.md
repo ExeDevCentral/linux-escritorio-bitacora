@@ -3,7 +3,7 @@
  *  LINUX_DESKTOP(7)           SYSTEM LOGBOOK & FIXES           LINUX_DESKTOP(7)
  *
  *  FILE:    README.md
- *  HOST:    EndeavourOS (Arch Linux) // Kernel 7.3.6-arch1-1 (+ LTS 6.18.64) // x86_64
+ *  HOST:    EndeavourOS (Arch Linux) // Kernel 7.3.8-arch1-1 (+ LTS 6.18.67) // x86_64
  *  ARCH:    AMD Ryzen 5 8500G (5.08 GHz) + Radeon 740M (2799 MHz, 4GB UMA) + 32GB DDR5-6000
  *  SCHED:   sched_ext scx_lavd 1.1.4 (--performance) + ananicy-cpp + /dev/ntsync
  *  AUTHOR:  Exequiel Echevarria <ExeDevCentral>
@@ -42,7 +42,7 @@
 | [07] HARDENING     | TITAN Suite + AppArmor + earlyoom| [OK] ICMP Drop + MAC |
 +--------------------+----------------------------------+----------------------+
 | [08] BOOT / UKI    | systemd-boot + dracut UKI (x2)   | [FX] root=UUID guard |
-|                    | 7.3.6-arch1-1 & 6.18.64-1-lts    |      + masked kifd   |
+|                    | 7.3.8-arch1-1 & 6.18.67-1-lts    |      + masked kifd   |
 +--------------------+----------------------------------+----------------------+
 | [09] RESCUE USB    | Ventoy Dual-ISO + Portable AI    | [OK] SystemRescue    |
 |                    | EMPEZAR.sh + RESCATE_NOTEBOOK v2 |      13.03 + SHA-256 |
@@ -71,7 +71,7 @@
 struct system_state {
     const char *distro;       /* "EndeavourOS (Arch Linux, BUILD_ID=2026.08.15)" */
     const char *installed_at; /* "2026-10-21 17:56 -03" */
-    const char *kernel;       /* "7.3.6-arch1-1 (+ linux-lts 6.18.64-1 fallback UKI)" */
+    const char *kernel;       /* "7.3.8-arch1-1 (+ linux-lts 6.18.67-1 fallback UKI)" */
     const char *scheduler;    /* "sched_ext scx_lavd 1.1.4 (--performance) + ananicy-cpp" */
     const char *desktop;      /* "KDE Plasma 6 / Wayland only (Direct Scanout + AllowTearing)" */
     const char *cpu_gpu;      /* "AMD Ryzen 5 8500G (5.08 GHz) / Radeon 740M (2799 MHz, RADV)" */

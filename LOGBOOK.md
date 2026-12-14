@@ -380,3 +380,24 @@ Major standardization and system hardening session (`02:47 – 03:03`):
   - Created [TITAN-Cinema-Netflix-YouTube.json](~/.local/share/easyeffects/output/TITAN-Cinema-Netflix-YouTube.json) (`6`-stage LV2 mastering chain: `8`-band APO Parametric EQ tuned for `ALC897` sub-bass + `280 Hz` mud cut + `2.4–4.6 kHz` vocal clarity + `10.8 kHz` air shelf → Calf `Bass Enhancer` → Calf `Exciter` → LSP Stereo Cinema `Compressor` dialogue leveler → Calf `Stereo Tools` `+12%` soundstage → LSP `-0.8 dBTP` `24-bit` True-Peak `Limiter`) with an explicit **gaming bypass blocklist** (`World of Warcraft`, `Wow.exe`, `wine-preloader`, `wine64-preloader`, `dota2`) so games route directly to `ALC897` (`0 ms` extra latency) while `Firefox` (Netflix/YouTube) and media players route through `easyeffects_sink`.
   - Added KDE Wayland background autostart (`~/.config/autostart/easyeffects-service.desktop` → `easyeffects --service-mode -w`) and port autoload profiles (`analog-output-lineout` & `analog-output-headphones`).
   - Created `~/.config/mpv/mpv.conf` (shared by `mpv` and `Haruna`) with native `ao=pipewire`, ITU-R 5.1/7.1→2.0 stereo downmix with `+3 dB` Center (`FC`) dialogue boost, and Radeon 740M `VA-API` (`vo=gpu-next`, `waylandvk`) hardware video decoding.
+
+
+---
+
+## 2026-12-13 — Post-Upgrade Stabilization (`KDE Frameworks 6.33.0` + `Dolphin 26.12.0` + `Kernel 7.3.8`) & Full XDG Folder Hygiene
+
+### 1. Root Causes Identified After `23:05` System Upgrade
+1. **Live Session Binary/QML Desync (`KF 6.32.0 → 6.33.0`, `qt6-base 6.12.1-2`, `dolphin 26.12.0`, `wireplumber 0.5.21`):**
+   - 20+ user daemons (`plasmashell`, `kded6`, `xdg-desktop-portal-kde`, `baloo_file`, `wireplumber`, `powerdevil`) continued running pre-upgrade binaries against `6.33.0` QML/plugins and stale `ksycoca6` / `icon-cache.kcache` / `qmlcache`, producing a blank ghost tray entry in `luisbocanegra.panel.colorizer` and `wireplumber` `wp_properties_get: assertion 'self != NULL' failed` spam.
+2. **`org_kde_powerdevil` DDC/CI I2C Bus Flood (>3,000 errors/day):**
+   - Continuous `DDCRC_DPMS_ASLEEP in i2c_check_open_bus_alive` and `No Display_Ref found for i2c bus: 2` errors every ~10 s in `journalctl`.
+3. **Desktop Config & Stale Spanish XDG Regressions:**
+   - Duplicate `Keywords=` key in `~/.local/share/applications/code.desktop` broke XDG parser; `~/.config/gtk-3.0/settings.ini` was set to light `Breeze` instead of `Breeze-Dark`; KWin logged missing `org.kde.breeze.desktop` TabBox switcher; Firefox logged `wr_glyph_rasterizer` font transform errors; Deluge, Android Emulator, and DigiKam still pointed to stale Spanish paths (`/home/exeq/Descargas`, `/home/exeq/Escritorio`, `/home/exeq/Imágenes`).
+4. **Accumulated Folder Clutter & `titan-git-autopush` Divergence:**
+   - `7.2 GiB` in `~/.cache/yay`; SQLite `.db` files scattered in `~/Pictures/`; `.bak` and `old_node_backup/` inside `~/.local/bin/`; loose scripts at `~/Proyectos/` root; empty directory trees across `Documents`, `Downloads`, `Videos`, and `Music`; and 11-commit `origin/main` divergence blocking `titan-git-autopush`.
+
+### 2. Verified Fixes Applied
+- **KDE / Audio / Session Stabilization:**
+  - Added `~/.config/systemd/user/plasma-powerdevil.service.d/override.conf` (`POWERDEVIL_NO_DDCUTIL=1`), fixed `code.desktop`, unified GTK3 to `Breeze-Dark`, set KWin `[TabBox] LayoutName=thumbnail_grid`, configured unified global `Dolphin 26.12.0` view properties, cleared stale `ksycoca6`/`icon-cache`/`qmlcache`, ran `kbuildsycoca6 --noincremental` + `fc-cache -f`, removed the ghost tray widget entry, and restarted `plasma-powerdevil`, `wireplumber`, `plasma-kded6`, `plasma-xdg-desktop-portal-kde`, `kde-baloo`, and `plasma-plasmashell`.
+- **Zero-Data-Loss XDG & Home Folder Cleanup:**
+  - Relocated DigiKam databases to `~/.local/share/digikam/` and updated `digikamrc`, `deluge`, and `Emulator.conf` to English XDG paths; consolidated loose backups under `~/optimizacion/`, notes to `~/Documents/Warmane`, `~/.local/bin` backups to `~/.local/share/titan-backups/local-bin-archive/`, and root `~/Proyectos/*.py` scripts to `~/Proyectos/_scripts-archivo/`; removed verified empty folder trees, byte-identical SHA-256 `(1)` duplicates, and `7.2 GiB` of `~/.cache/yay` artifacts; rebased `linux-escritorio-correcciones-programas` cleanly onto `origin/main`.
