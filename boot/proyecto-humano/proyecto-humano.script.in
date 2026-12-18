@@ -1,0 +1,253 @@
+# PROYECTO HUMANO // TRINITY — Matrix 2040 Plymouth Boot Script
+# Generado por build.py desde ~/.config/matrix2040/current.env
+# Nota: usa operador % (sin funciones inexistentes) y cachea Text/Scale.
+
+Window.SetBackgroundTopColor(@BG_R@, @BG_G@, @BG_B@);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+
+sw = Window.GetWidth();
+sh = Window.GetHeight();
+cx = sw / 2;
+tick = 0;
+progress = 0.0;
+pv = 0.0;
+mode = Plymouth.GetMode();
+
+# ---------- lluvia de código lateral en profundidad ----------
+CELL = 24;
+TR = 9;
+glyphs = "0123456789ABCDEF<>/|=+*:;%#";
+NCH = 27;
+for (l = 0; l < 3; l++) {
+    for (i = 0; i < NCH; i++) {
+        ch = glyphs.CharAt(i);
+        if (l == 0) gimg[l * NCH + i] = Image.Text(ch, @HEAD_R@, @HEAD_G@, @HEAD_B@, 1.0, "Monospace Bold 12");
+        if (l == 1) gimg[l * NCH + i] = Image.Text(ch, @ACC_R@, @ACC_G@, @ACC_B@, 0.95, "Monospace 12");
+        if (l == 2) gimg[l * NCH + i] = Image.Text(ch, @PHOS_R@, @PHOS_G@, @PHOS_B@, 0.72, "Monospace 11");
+    }
+}
+
+zone = sw * 0.235;
+NCOLS = Math.Int(sw / CELL);
+nact = 0;
+for (c = 0; c < NCOLS; c++) {
+    x = c * CELL + 4;
+    if (x < cx - zone || x > cx + zone) {
+        colx[nact] = x;
+        depth = 0.30 + Math.Random() * 0.70;
+        cold[nact] = depth;
+        colv[nact] = 0.7 + 2.4 * depth;
+        coly[nact] = Math.Random() * sh;
+        for (k = 0; k < TR; k++) {
+            idx = nact * TR + k;
+            cs[idx] = Sprite();
+            cch[idx] = Math.Int(Math.Random() * NCH);
+            lv = 2;
+            if (k == 0) lv = 0;
+            if (k > 0 && k < 4) lv = 1;
+            clv[idx] = lv;
+            cs[idx].SetImage(gimg[lv * NCH + cch[idx]]);
+            cs[idx].SetZ(1);
+        }
+        nact++;
+    }
+}
+
+# ---------- halo volumétrico detrás de Trinity ----------
+halo_raw = Image("halo.png");
+halo_sz = sh * 0.78;
+halo_img = halo_raw.Scale(halo_sz, halo_sz);
+halos = Sprite(halo_img);
+halos.SetPosition(cx - halo_sz / 2, sh * 0.02, 3);
+halos.SetOpacity(0.0);
+
+# ---------- marco HUD fino (esquinas 2040) ----------
+hud_raw = Image("hud_frame.png");
+hud_w = sw * 0.44;
+hud_h = sh * 0.64;
+hud_img = hud_raw.Scale(hud_w, hud_h);
+huds = Sprite(hud_img);
+huds.SetPosition(cx - hud_w / 2, sh * 0.06, 4);
+huds.SetOpacity(0.0);
+
+# ---------- silueta Trinity ----------
+fig_raw = Image("trinity.png");
+fs = (sh * 0.57) / fig_raw.GetHeight();
+fig = fig_raw.Scale(fig_raw.GetWidth() * fs, fig_raw.GetHeight() * fs);
+fw = fig.GetWidth();
+fh = fig.GetHeight();
+fx = cx - fw / 2;
+fy = sh * 0.095;
+figs = Sprite(fig);
+figs.SetPosition(fx, fy, 5);
+figs.SetOpacity(0.0);
+
+scan_raw = Image("scan.png");
+scan = scan_raw.Scale(fw, 2);
+scans = Sprite(scan);
+scans.SetZ(6);
+scans.SetOpacity(0.0);
+
+# ---------- tipografía HUD ----------
+tag_img = Image.Text("SYS // NODE 2040", @FGDIM_R@, @FGDIM_G@, @FGDIM_B@, 0.85, "Monospace 9");
+tag = Sprite(tag_img);
+tag.SetPosition(cx - tag_img.GetWidth() / 2, sh * 0.072, 10);
+tag.SetOpacity(0.0);
+
+title_img = Image.Text("PROYECTO HUMANO", @BRIGHT_R@, @BRIGHT_G@, @BRIGHT_B@, 1.0, "Monospace Bold 24");
+title = Sprite(title_img);
+title.SetPosition(cx - title_img.GetWidth() / 2, sh * 0.715, 10);
+title.SetOpacity(0.0);
+
+sub_img = Image.Text("T  R  I  N  I  T  Y   //   2 0 4 0", @ACC_R@, @ACC_G@, @ACC_B@, 1.0, "Monospace Bold 12");
+sub = Sprite(sub_img);
+sub.SetPosition(cx - sub_img.GetWidth() / 2, sh * 0.768, 10);
+sub.SetOpacity(0.0);
+
+# ---------- líneas tipeadas (con cache, solo redibuja al cambiar n o li) ----------
+if (mode == "shutdown" || mode == "reboot") {
+    L[0] = "> hasta pronto, exeq_";
+    L[1] = "> sincronizando memoria neuronal_";
+    L[2] = "> desconectando de la matriz_";
+} else {
+    L[0] = "> despertá, exeq_";
+    L[1] = "> proyecto humano // protocolo trinity_";
+    L[2] = "> seguí al conejo blanco_";
+}
+NL = 3;
+type_sprite = Sprite();
+type_sprite.SetZ(10);
+type_sprite.SetOpacity(0.0);
+CYC = 260;
+last_li = -1;
+last_n = -1;
+
+# ---------- barra de progreso con glow (cachea escala por px entero) ----------
+trackw = Math.Int(sw * 0.28);
+bar = Image("bar.png");
+track = Sprite(bar.Scale(trackw, 1));
+track.SetPosition(cx - trackw / 2, sh * 0.885, 9);
+track.SetOpacity(0.20);
+
+fill = Sprite();
+fill.SetZ(10);
+fill.SetOpacity(0.0);
+last_bw = -1;
+
+glow_img = Image("glow.png");
+glow = Sprite(glow_img);
+glow.SetZ(11);
+glow.SetOpacity(0.0);
+
+# ---------- mensajes del sistema ----------
+msg_sprite = Sprite();
+msg_sprite.SetZ(10);
+fun show_message(text) {
+    m = Image.Text(text, @FGDIM_R@, @FGDIM_G@, @FGDIM_B@, 1.0, "Monospace 10");
+    msg_sprite.SetImage(m);
+    msg_sprite.SetPosition(cx - m.GetWidth() / 2, sh * 0.922, 10);
+    msg_sprite.SetOpacity(0.85);
+}
+fun hide_message() { msg_sprite.SetOpacity(0.0); }
+Plymouth.SetDisplayMessageFunction(show_message);
+Plymouth.SetHideMessageFunction(hide_message);
+
+fun boot_progress(time, prog) { progress = prog; }
+Plymouth.SetBootProgressFunction(boot_progress);
+
+# ---------- prompt de contraseña (LUKS/fsck futuro) ----------
+pw_sprite = Sprite();
+pw_sprite.SetZ(20);
+pw_sprite.SetOpacity(0.0);
+fun display_password(prompt, bullets) {
+    s = prompt + " ";
+    for (b = 0; b < bullets; b++) s += "●";
+    pi = Image.Text(s, @BRIGHT_R@, @BRIGHT_G@, @BRIGHT_B@, 1.0, "Monospace 13");
+    pw_sprite.SetImage(pi);
+    pw_sprite.SetPosition(cx - pi.GetWidth() / 2, sh * 0.855, 20);
+    pw_sprite.SetOpacity(1.0);
+}
+fun display_normal() { pw_sprite.SetOpacity(0.0); }
+Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetDisplayNormalFunction(display_normal);
+
+# ---------- loop principal (~50 fps) ----------
+fun refresh() {
+    tick++;
+    ft = Math.Min(1.0, tick / 85.0);
+    sm = ft * ft * (3.0 - 2.0 * ft);
+
+    # lluvia lateral
+    for (c = 0; c < nact; c++) {
+        coly[c] += colv[c];
+        if (coly[c] - TR * CELL > sh) {
+            coly[c] = -Math.Random() * sh * 0.35;
+            colv[c] = 0.7 + 2.4 * cold[c];
+        }
+        for (k = 0; k < TR; k++) {
+            idx = c * TR + k;
+            cs[idx].SetPosition(colx[c], coly[c] - k * CELL, 1);
+            cs[idx].SetOpacity(sm * (0.16 + 0.52 * cold[c]) * (1.0 - k / (TR + 1.0)));
+            if (Math.Random() < 0.012) {
+                cch[idx] = Math.Int(Math.Random() * NCH);
+                cs[idx].SetImage(gimg[clv[idx] * NCH + cch[idx]]);
+            }
+        }
+    }
+
+    # halo + marco HUD
+    halos.SetOpacity(sm * (0.68 + 0.14 * Math.Sin(tick / 42.0)));
+    huds.SetOpacity(sm * 0.55);
+    tag.SetOpacity(sm * 0.75);
+
+    # silueta: respiración suave + micro-glitch infrecuente
+    breathe = 0.92 + 0.08 * Math.Sin(tick / 35.0);
+    gx = fx;
+    gm = tick % 293;
+    if (gm < 3) gx = fx + (Math.Random() - 0.5) * 12;
+    figs.SetPosition(gx, fy, 5);
+    figs.SetOpacity(sm * breathe);
+
+    # barrido holográfico lento
+    scans.SetPosition(fx, fy + ((tick * 1.15) % fh), 6);
+    scans.SetOpacity(sm * 0.28);
+
+    # títulos
+    tt = Math.Clamp((tick - 35) / 65.0, 0.0, 1.0);
+    title.SetOpacity(tt);
+    sub.SetOpacity(tt * (0.78 + 0.22 * Math.Sin(tick / 22.0)));
+
+    # tipeo cacheado
+    if (tick > 65) {
+        ct = (tick - 65) % CYC;
+        li = Math.Int((tick - 65) / CYC) % NL;
+        txt = L[li];
+        n = Math.Int(txt.Length() * Math.Min(1.0, ct / 80.0));
+        if (n > 0) {
+            if (li != last_li || n != last_n) {
+                tl = Image.Text(txt.SubString(0, n), @ACC_R@, @ACC_G@, @ACC_B@, 1.0, "Monospace 11");
+                type_sprite.SetImage(tl);
+                type_sprite.SetPosition(cx - tl.GetWidth() / 2, sh * 0.822, 10);
+                last_li = li;
+                last_n = n;
+            }
+            if (ct > CYC - 28) type_sprite.SetOpacity((CYC - ct) / 28.0);
+            else type_sprite.SetOpacity(1.0);
+        }
+    }
+
+    # barra de progreso suave (solo reescala si cambió el ancho entero)
+    pv += (progress - pv) * 0.08;
+    if (tick > 45) {
+        w = Math.Int(Math.Max(2.0, trackw * Math.Max(pv, Math.Min(0.15, (tick - 45) / 400.0))));
+        if (w != last_bw) {
+            fill.SetImage(bar.Scale(w, 3));
+            fill.SetPosition(cx - trackw / 2, sh * 0.885 - 1, 10);
+            last_bw = w;
+        }
+        fill.SetOpacity(0.95);
+        glow.SetPosition(cx - trackw / 2 + w - glow_img.GetWidth() / 2, sh * 0.885 - glow_img.GetHeight() / 2 + 1, 11);
+        glow.SetOpacity(0.55 + 0.35 * Math.Sin(tick / 9.0));
+    }
+}
+Plymouth.SetRefreshFunction(refresh);

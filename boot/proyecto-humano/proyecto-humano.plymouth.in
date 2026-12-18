@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Proyecto Humano // Trinity
+Description=Boot sequence PROYECTO HUMANO - Matrix 2040
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/proyecto-humano
+ScriptFile=/usr/share/plymouth/themes/proyecto-humano/proyecto-humano.script
