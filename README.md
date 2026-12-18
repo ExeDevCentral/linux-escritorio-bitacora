@@ -3,9 +3,9 @@
  *  LINUX_DESKTOP(7)           SYSTEM LOGBOOK & FIXES           LINUX_DESKTOP(7)
  *
  *  FILE:    README.md
- *  HOST:    EndeavourOS (Arch Linux) // Kernel 7.3.8-arch1-1 (+ LTS 6.18.67) // x86_64
+ *  HOST:    EndeavourOS (Arch Linux) // Kernel 7.3.9-arch1-1 (+ LTS 6.18.68) // x86_64
  *  ARCH:    AMD Ryzen 5 8500G (5.08 GHz) + Radeon 740M (2799 MHz, 4GB UMA) + 32GB DDR5-6000
- *  SCHED:   sched_ext scx_lavd 1.1.4 (--performance) + ananicy-cpp + /dev/ntsync
+ *  SCHED:   sched_ext scx_lavd 1.1.5 (--performance) + ananicy-cpp + /dev/ntsync
  *  AUTHOR:  Exequiel Echevarria <ExeDevCentral>
  *  LICENSE: MIT
  *
@@ -18,12 +18,12 @@
 
 ```text
 +------------------------------------------------------------------------------+
-|  COMPATIBILITY & FIXES MATRIX  [ VERIFIED: 2026-11-25 ]                      |
+|  COMPATIBILITY & FIXES MATRIX  [ VERIFIED: 2026-12-18 ]                      |
 +--------------------+----------------------------------+----------------------+
 | SUBSYSTEM          | HARDWARE / STACK                 | STATUS & FIX         |
 +--------------------+----------------------------------+----------------------+
 | [01] APU / GPU     | Ryzen 5 8500G / Radeon 740M      | [OK] 2799 MHz DPM +  |
-|                    | Mesa 26.3.1 RADV + 4GB UMA       |      sRGB Scanout    |
+|                    | Mesa 26.3.2 RADV + VA-API AV1    |      RGB Full 16-bit |
 +--------------------+----------------------------------+----------------------+
 | [02] MEMORY        | 32 GiB Dual-Channel DDR5 EXPO    | [OK] 6000 MT/s       |
 |                    | MCLK 3000 MHz / FCLK 2000 MHz    |      + 13.5G ZRAM    |
@@ -42,10 +42,13 @@
 | [07] HARDENING     | TITAN Suite + AppArmor + earlyoom| [OK] ICMP Drop + MAC |
 +--------------------+----------------------------------+----------------------+
 | [08] BOOT / UKI    | systemd-boot + dracut UKI (x2)   | [FX] root=UUID guard |
-|                    | 7.3.8-arch1-1 & 6.18.67-1-lts    |      + masked kifd   |
+|                    | 7.3.9-arch1-1 & 6.18.68-2-lts    |      + masked kifd   |
 +--------------------+----------------------------------+----------------------+
 | [09] RESCUE USB    | Ventoy v4.0 "Conecto y Anda"     | [OK] Auto-Boot 4s +  |
 |                    | REPARAR.sh 1-Clic + KDE Live     |      autorun0 + SHA  |
++--------------------+----------------------------------+----------------------+
+| [10] VISUAL / UI   | KDE Plasma 6.8 + XWayland 26.1   | [OK] 75Hz 1:1 sRGB + |
+|                    | Matrix 2040 + FreeType SD + DDC  |      VA-API + Deband |
 +--------------------+----------------------------------+----------------------+
 ```
 
@@ -53,10 +56,12 @@
 
 | File | Description |
 | --- | --- |
-| [LOGBOOK.md](LOGBOOK.md) | Complete chronological engineering timeline (`Oct 21 – Nov 25, 2026`), forensic debugging sessions, regressions, and verified fixes. |
+| [LOGBOOK.md](LOGBOOK.md) | Complete chronological engineering timeline (`Oct 21 – Dec 18, 2026`), forensic debugging sessions, regressions, and verified fixes. |
 | [UPSTREAM_BUG_REPORT_MESA_16959.md](UPSTREAM_BUG_REPORT_MESA_16959.md) | Upstream triage & ready-to-file bug reports for **Mesa GitLab `#16959`** (`VK_AMD_anti_lag` / `vk_frame_pacer` 20 FPS stall) and **Valve `Dota-2`**. |
 | [SECURITY.md](SECURITY.md) | 8-layer TITAN security architecture (`sysctl`, `firewalld` DROP, DNS-over-TLS, MAC randomization, Docker isolation, AppArmor, ClamAV). |
 | [INVENTORY.md](INVENTORY.md) | Verified map of `~/.local/bin/` automation scripts, user symlinks, XDG paths, and `/etc/` kernel/udev overrides. |
+| [README-MATRIX2040.md](README-MATRIX2040.md) | Proyecto Humano // Trinity (Matrix 2040) visual stack, Plymouth builder, safe reboot checklist, and atomic rollback guide. |
+| [snapshots/system-state.md](snapshots/system-state.md) | Automated daily package & system health snapshot (`pkglist-native.txt`, `pkglist-aur.txt`, `systemd-enabled.txt`). |
 | [LICENSE](LICENSE) | MIT License. |
 
 ## /* FEATURED FORENSIC CASE STUDIES */
@@ -71,10 +76,10 @@
 struct system_state {
     const char *distro;       /* "EndeavourOS (Arch Linux, BUILD_ID=2026.08.15)" */
     const char *installed_at; /* "2026-10-21 17:56 -03" */
-    const char *kernel;       /* "7.3.8-arch1-1 (+ linux-lts 6.18.67-1 fallback UKI)" */
-    const char *scheduler;    /* "sched_ext scx_lavd 1.1.4 (--performance) + ananicy-cpp" */
-    const char *desktop;      /* "KDE Plasma 6 / Wayland only (Direct Scanout + AllowTearing)" */
-    const char *cpu_gpu;      /* "AMD Ryzen 5 8500G (5.08 GHz) / Radeon 740M (2799 MHz, RADV)" */
+    const char *kernel;       /* "7.3.9-arch1-1 (+ linux-lts 6.18.68-2 fallback UKI)" */
+    const char *scheduler;    /* "sched_ext scx_lavd 1.1.5 (--performance) + ananicy-cpp" */
+    const char *desktop;      /* "KDE Plasma 6.8 / Wayland + XWayland 26.1 (RGB Full + 16-bit Accuracy)" */
+    const char *cpu_gpu;      /* "AMD Ryzen 5 8500G (5.08 GHz) / Radeon 740M (2799 MHz, Mesa 26.3.2)" */
     const char *memory;       /* "32 GiB DDR5-6000 (28 GiB OS + 4 GiB UMA VRAM) + 13.5 GiB ZRAM" */
     const char *storage;      /* "/dev/nvme0n1p2 - 467 GiB NVMe PCIe 4.0" */
 };
@@ -94,4 +99,4 @@ struct system_state {
   * matrix-auto-backup.timer     * xdg-user-dirs.service    * docker-desktop (15s stop cap)
 ```
 
-_Última revisión: 2026-12-14 02:04_
+_Última revisión: 2026-12-18 15:15_

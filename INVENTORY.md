@@ -1,6 +1,6 @@
 # System Inventory & Cleanup Plan
 
-Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-12-02**).
+Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-12-18**).
 
 > **Safety rule:** Do not move or delete scripts in `~/.local/bin/` without first updating any symlinks and `systemd` units pointing to them (e.g., `blindaje-seguridad.service` or `baliza-watchdog.service`).
 
@@ -19,6 +19,10 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/titan-oneclick` (`v3.1`: incluye `titan-rutas --all` y purga de artefactos `~/.cache/yay`)
 - `~/.local/bin/titan-rutas` (`v3.1`: unificador XDG, sincronización de bookmarks Dolphin/GTK-3/GTK-4, permisos seguros e Inbox 24h en `~/Downloads`)
 - `~/.local/bin/titan-git-autopush` (`v1.0` + `titan-git-autopush.timer` cada 2h: sincronización y auto-push seguro hacia GitHub para `~/Proyectos/*` con guardrails anti-secretos/binarios y configuración en `~/.config/titan-git-autopush.conf`)
+- `~/.local/bin/titan-pkg-snapshot` (snapshot diario automatizado de paquetes Arch/AUR/Flatpak, unidades systemd y estado de salud en `snapshots/`, con sync a `origin/main`)
+- `~/.local/bin/titan-cachyos-sync` (sincronización de perfil scheduler/rendimiento)
+- `~/.local/bin/mantenimiento` (`mantenimiento-check.timer` lunes 10:00: backup `/etc`, limpieza pacman/journal y chequeo SMART)
+- `~/.local/bin/matrix2040` (orquestador Matrix 2040 // Proyecto Humano Trinity: temas `2040`/`classic`, lockscreen, wallpaper volumétrico y rollback atómico)
 - `~/.local/bin/titan-mouse-debounce` (`v1.0` + `titan-mouse-debounce.service`: daemon C `evdev`/`uinput` de latencia 0 ms en pulsación con debounce adaptativo de soltado para microswitch Logitech G203 LIGHTSYNC; fuente en `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`, config en `~/.config/titan-mouse-debounce.conf`)
 - `~/.local/bin/respaldo-usb`
 - `~/.local/bin/centro_de_control.py` (`v3.1`: accesos directos `[shots]`, `[dl]` y `[ordenar]`)
@@ -51,7 +55,13 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.config/fastfetch/{config.jsonc,matrix-logo.txt}`
 - `~/.config/btop/{btop.conf,themes/matrix.theme}`, `~/.config/cava/config`, `~/.config/yakuakerc`
 - `~/.config/autostart/org.kde.yakuake.desktop` (Quake-style `F12` dropdown terminal on login)
-- `~/.config/kscreenlockerrc` (`matrix_digital_rain_static.png`)
+- `~/.config/kscreenlockerrc` (`proyecto-humano-trinity-2040.png`)
+- `~/.config/kwinoutputconfig.json` (`HDMI-A-1` `1920x1080@74.99Hz`, `Scale: 1`, `RgbRange: Full`, `PreferAccuracy` 16-bit, `sRGB`)
+- `~/.config/environment.d/20-visual-sharpness.conf` (`FREETYPE_PROPERTIES` stem darkening)
+- `~/.config/fontconfig/fonts.conf` (`Adwaita Sans` UI/web + `JetBrainsMono Nerd Font` monospace + RGB subpixel `hintslight`/`lcddefault`)
+- `~/.config/mozilla/firefox/TiBsr3bF.Profile 1/user.js` (VA-API AV1/VP9/HEVC10 + DMABUF + WebRender + Color v4 + subpixel text)
+- `~/.config/mpv/mpv.conf` (`vo=gpu-next` + `vulkan` + `vaapi` + `ewa_lanczossharp` + `dscale=mitchell` + `deband`)
+- `~/.config/visual-upgrade-backup-2026-12-18/` (backups atómicos de configuración visual y DDC/CI)
 - `~/.local/share/color-schemes/MatrixPhosphor.colors` & `~/.local/share/plasma/desktoptheme/Matrix/`
 - `~/.local/share/icons/Matrix-Green/` (linked at `~/.icons/Matrix-Green` for Plasma cursor discovery) & `Papirus-Dark` (`green` folders)
 - `~/.local/share/konsole/Matrix.{colorscheme,profile}`

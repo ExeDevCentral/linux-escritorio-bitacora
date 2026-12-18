@@ -409,3 +409,22 @@ Major standardization and system hardening session (`02:47 – 03:03`):
   - **Zero-Touch Boot (`ventoy.json` + `grubsrcd_us.cfg` + `autorun0`):** Disabled Ventoy secondary submenu (`VTOY_SECONDARY_BOOT_MENU=0`), upgraded to `1920x1080`, set `4s` SystemRescue GRUB timeout with `ar_source=/dev/disk/by-label/Ventoy ar_suffixes=0 ar_nowait`, and built `/autorun0` to auto-mount `/mnt/usb`, install `/usr/local/bin/reparar`, and auto-open `REPARAR.sh` on `tty1` (or maximized `xfce4-terminal` under `dostartx`).
   - **EndeavourOS Live Persistence (`endeavouros.dat`):** Injected `REPARAR-ESTA-PC.desktop`, `MINI-IA-LINUX.desktop`, `ABRIR-USB.desktop`, `.config/autostart/titan-reparar.desktop`, and `/home/liveuser/reparar` (`e2fsck -fn`: 0 errors).
   - **Clean Root & 1-Click Auto-Repair (`REPARAR.sh` v4.0):** Consolidated 17 root files into `/kit/{bin,ai_asistente,drivers_red_offline,manuales}` leaving only `REPARAR.sh`, `LEEME_PRIMERO.txt`, and `autorun0` at root; implemented automatic internal disk/OS discovery (`ext4`/`btrfs`/`xfs`/`LUKS`/`LVM`/`RAID`/`NTFS` + `fstab`-aware `/efi` mount, `fsck`, 96%+ full-disk emergency cache relief, pacman/dpkg unlock, UKI `pacman -Qo` + `50-dracut-uki.install` + `objcopy` rebuild, and GRUB multi-distro support); synced fresh `2026-12-14` backup + SHA-256 + `~/optimizacion/backup-usb-espejo`.
+
+---
+
+## 2026-12-18 — Kernel 7.3.9 / Mesa 26.3.2 / XWayland 26.1 Stack Upgrade, Matrix 2040 Desktop & 1080p Visual Sharpness Tuning
+
+### 1. Post-Upgrade Clean Boot & Stack Verification (`14:28 -03`)
+- Full system upgrade + clean reboot into **`linux 7.3.9-arch1-1`** (`DRM 3.64`, LTS fallback **`6.18.68-2-lts`**), **`Mesa 26.3.2-arch1.1`** (`radeonsi`/`phoenix2`/`ACO`), **`kwin 6.8.4-2`**, **`xorg-xwayland 26.1.0-1`** (major jump from `24.1.15-1`), **`vulkan-icd-loader 1.4.370.0-1`**, **`ffmpeg 2:9.1-4`**, **`libplacebo 7.387.0-2`**, **`firefox 162.0.1-2`**, **`chromium 159.0.8154.112-1`**, and **`scx_lavd 1.1.5`**.
+- Verified `0` failed systemd units (system and user), native Wayland `1:1` (`Scale: 1`) at `1920x1080 @ 74.99 Hz` on `HDMI-A-1` (`ViewSonic VX2457`), and full Radeon 740M VA-API hardware decode profiles (`H.264`, `HEVC Main/Main10`, `VP9 Profile 0/2`, `AV1 Profile 0`, `JPEG`).
+- Applied **Matrix 2040 / Proyecto Humano Trinity** visual stack (`org.matrix2040.volumetric` wallpaper, `Round-Corners` squircle outline + `better_blur_dx` targeted to IDE/terminal/apps, `Matrix2040` Plasma/KDE/GTK theme, automated daily snapshots via `titan-pkg-snapshot`).
+
+### 2. Visual Sharpness, Color Pipeline, Typography & Video Tuning
+Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-18/`.
+- **KWin Display Pipeline (`kscreen-doctor` → `~/.config/kwinoutputconfig.json`):** Switched `HDMI-A-1` from `rgbRange: Automatic` / `PreferEfficiency` to **`rgbRange: Full` (0–255)** and **`colorPowerTradeoff: PreferAccuracy`** (`Color resolution: automatic (16)`), preserving `1920x1080@74.99Hz`, `Scale: 1`, and `sRGB`.
+- **Hardware Monitor (`ViewSonic VX2457` via DDC/CI):** Confirmed optimal neutral hardware defaults (`Contrast: 70`, `Color: 6500 K`, `Sharpness: 50`) and calibrated `Brightness` from `100` → **`78/100`** (`ddcutil setvcp 10 78`) for deeper black levels and dark-theme micro-contrast.
+- **Typography (`FreeType` + `Fontconfig`):**
+  - Added `~/.config/environment.d/20-visual-sharpness.conf` setting `FREETYPE_PROPERTIES="cff:no-stem-darkening=0 autofitter:no-stem-darkening=0"` (validated via `30-systemd-environment-d-generator` and exported to live `systemctl --user`).
+  - Updated `~/.config/fontconfig/fonts.conf` (`antialias=true`, `hintslight`, `rgba=rgb`, `lcddefault`, `embeddedbitmap=false`) mapping `sans-serif`/`system-ui` → **`Adwaita Sans`** (Inter v4 variable) and `monospace` → **`JetBrainsMono Nerd Font`**, verified via `fc-cache -f` and `fc-match`.
+- **Firefox (`~/.config/mozilla/firefox/TiBsr3bF.Profile 1/user.js`):** Enabled `media.ffmpeg.vaapi.enabled`, `media.hardware-video-decoding.force-enabled`, `media.av1.enabled`, `widget.dmabuf.force-enabled`, `gfx.webrender.all`, `gfx.webrender.compositor.force-enabled`, `gfx.color_management.mode = 1` + `enablev4 = true`, and `gfx.text.subpixel-position.force-enabled = true`.
+- **Local Video (`~/.config/mpv/mpv.conf`):** Added `dscale=mitchell`, `correct-downscaling=yes`, `linear-downscaling=yes`, `sigmoid-upscaling=yes`, and `deband=yes` (`iterations=2`, `threshold=35`, `range=16`, `grain=12`) on top of `vo=gpu-next` + `vulkan` + `vaapi`; syntax verified with `mpv v0.42.0`.
