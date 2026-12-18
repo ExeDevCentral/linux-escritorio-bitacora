@@ -23,7 +23,7 @@
 | SUBSYSTEM          | HARDWARE / STACK                 | STATUS & FIX         |
 +--------------------+----------------------------------+----------------------+
 | [01] APU / GPU     | Ryzen 5 8500G / Radeon 740M      | [OK] 2799 MHz DPM +  |
-|                    | Mesa 26.3.2 RADV + VA-API AV1    |      RGB Full 16-bit |
+|                    | Mesa 26.3.2 RADV + VA-API AV1    |      RGB Full 10-bit |
 +--------------------+----------------------------------+----------------------+
 | [02] MEMORY        | 32 GiB Dual-Channel DDR5 EXPO    | [OK] 6000 MT/s       |
 |                    | MCLK 3000 MHz / FCLK 2000 MHz    |      + 13.5G ZRAM    |
@@ -78,7 +78,7 @@ struct system_state {
     const char *installed_at; /* "2026-10-21 17:56 -03" */
     const char *kernel;       /* "7.3.9-arch1-1 (+ linux-lts 6.18.68-2 fallback UKI)" */
     const char *scheduler;    /* "sched_ext scx_lavd 1.1.5 (--performance) + ananicy-cpp" */
-    const char *desktop;      /* "KDE Plasma 6.8 / Wayland + XWayland 26.1 (RGB Full + 16-bit Accuracy)" */
+    const char *desktop;      /* "KDE Plasma 6.8 / Wayland + XWayland 26.1 (RGB Full + 10-bit Direct Scanout)" */
     const char *cpu_gpu;      /* "AMD Ryzen 5 8500G (5.08 GHz) / Radeon 740M (2799 MHz, Mesa 26.3.2)" */
     const char *memory;       /* "32 GiB DDR5-6000 (28 GiB OS + 4 GiB UMA VRAM) + 13.5 GiB ZRAM" */
     const char *storage;      /* "/dev/nvme0n1p2 - 467 GiB NVMe PCIe 4.0" */
@@ -99,4 +99,4 @@ struct system_state {
   * matrix-auto-backup.timer     * xdg-user-dirs.service    * docker-desktop (15s stop cap)
 ```
 
-_Última revisión: 2026-12-18 15:15_
+_Última revisión: 2026-12-18 17:21_

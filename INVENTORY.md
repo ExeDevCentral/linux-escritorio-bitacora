@@ -56,7 +56,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.config/btop/{btop.conf,themes/matrix.theme}`, `~/.config/cava/config`, `~/.config/yakuakerc`
 - `~/.config/autostart/org.kde.yakuake.desktop` (Quake-style `F12` dropdown terminal on login)
 - `~/.config/kscreenlockerrc` (`proyecto-humano-trinity-2040.png`)
-- `~/.config/kwinoutputconfig.json` (`HDMI-A-1` `1920x1080@74.99Hz`, `Scale: 1`, `RgbRange: Full`, `PreferAccuracy` 16-bit, `sRGB`)
+- `~/.config/kwinoutputconfig.json` (`HDMI-A-1` `1920x1080@74.99Hz`, `Scale: 1`, `RgbRange: Full`, `PreferEfficiency` 10-bit, `sRGB`)
 - `~/.config/environment.d/20-visual-sharpness.conf` (`FREETYPE_PROPERTIES` stem darkening)
 - `~/.config/fontconfig/fonts.conf` (`Adwaita Sans` UI/web + `JetBrainsMono Nerd Font` monospace + RGB subpixel `hintslight`/`lcddefault`)
 - `~/.config/mozilla/firefox/TiBsr3bF.Profile 1/user.js` (VA-API AV1/VP9/HEVC10 + DMABUF + WebRender + Color v4 + subpixel text)
