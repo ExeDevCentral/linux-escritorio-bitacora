@@ -443,3 +443,28 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
   - Upgraded `titan-doctor` v3.2 (summary counters, `timeout 8 checkupdates`, `--fast`, DKMS `8188eu` + NULL-BSSID patch check, boot Oops scan, NM autoconnect & `baliza-watchdog` checks), `blindaje-seguridad` (safe orphan UKI pruning), and `reparar-linux` (stage `[6/8]` patches & rebuilds `8188eu/5.3.9` DKMS for all installed kernels, enforces NM profiles, adds local AppArmor overrides for `curl` and `dnsmasq`).
   - Upgraded `compartir_internet.py` v2.0 (async `QThread` status/toggle, Matrix 2040 theme, unclipped `640x780` layout, clickable Watchdog toggle, driver patch indicator) and `centro_de_control.py` v4.1 (async `DoctorDialog` & `LogViewerDialog` with boot `-1` view, `run_in_terminal` wrapper, `Reparar Linux` button, replaced dead `GUIA_LEVANTAR_SERVIDORES.md` link with `LOGBOOK.md`, dynamic RAM header, throttled 10s async telemetry, unclipped pills, clean `closeEvent`).
 - **Pending single root step for user:** run `sudo ~/.local/bin/reparar-linux` (rebuilds patched `8188eu/5.3.9` DKMS, removes orphan `7.3.8-arch1-1.efi` UKI, reloads `curl`/`dnsmasq` AppArmor overrides).
+
+---
+
+## 2026-12-19 — Daily 04:00 ART GitHub Auto-Push (Cloud + Local Failsafe + Zero-Conflict Sync)
+
+### Root Causes Found
+1. The previous centralized workflow (`ExeDevCentral/daily-log`) was deleted on `2026-12-14` during repo cleanup (backed up in `~/Proyectos/_backups/github-clean-2026-12-14/daily-log.bundle`), and 8 of the 9 repos it targeted were archived (read-only).
+2. A single GitHub Actions `schedule` cron occasionally skipped/delayed (visible on `2026-12-07` and `2026-12-09`).
+3. `~/.local/bin/titan-git-autopush` only pushed pre-existing commits / dirty WIP in `AUTOCOMMIT_REPOS` without pulling remote updates, causing repeated `CONFLICT` blocks (`2026-12-09`–`2026-12-13`) whenever the cloud pushed to `linux-escritorio-bitacora`.
+
+### Architecture Deployed
+- **Primary Cloud Engine (`.github/workflows/daily-readme-sync.yml` in 5 active, public, non-Vercel repos):**
+  - `linux-escritorio-bitacora` (`04:03` & `08:03 ART`, visible stamp), `ExeDevCentral` (`04:07` & `08:07 ART`, HTML comment stamp), `AirForge` (`04:11` & `08:11 ART`, visible), `portalNoticias` (`04:15` & `08:15 ART`, visible), `RosarioEntiempoReal` (`04:19` & `08:19 ART`, visible).
+  - Uses built-in `GITHUB_TOKEN` (`permissions: contents: write`), `[skip ci]`, verified primary email `exemetal@hotmail.com`, and daily idempotency in `America/Argentina/Buenos_Aires`.
+  - Fixed `sed` alternation delimiter clash (`|` → `#`) caught during the initial live run on `linux-escritorio-bitacora`.
+- **Local Failsafe (`~/.local/bin/titan-daily-readme` v1.0 + `titan-daily-readme.timer` at `04:30 ART`, `Persistent=true`):**
+  - Checks `origin/<branch>:README.md` for today's date; fast-forwards clean local repos when already updated, pushes a local fallback if the cloud missed today (or runs `gh workflow run` if local WIP is dirty, keeping `AirForge` WIP untouched).
+- **Zero-Conflict Sync (`~/.local/bin/titan-git-autopush` v1.1):**
+  - Added `SYNC_PULL_REPOS` fast-forward for clean repos and safe clean `git pull --rebase` before pushing (aborting on real conflicts).
+
+### Verification
+- `5/5` live `workflow_dispatch` runs completed with `conclusion: success`, zero bot-triggered extra CI runs/failures.
+- `2026-12-19` GitHub contribution calendar increased `0` → `15`.
+- `titan-daily-readme` confirmed `checked=5 already_ok=5 pushed=0 dispatched=0 synced=1 errors=0`; `titan-daily-readme.timer` armed for `Sun 2026-12-20 04:30:10 -03`; `titan-git-autopush --dry-run` finished with `blocked=0 errors=0`.
+- `AirForge` local WIP (`ioctl_cfg80211.c`, `patches/0005-cfg80211-connect-result-null-bssid-fix.patch`) preserved untouched.

@@ -1,6 +1,6 @@
 # System Inventory & Cleanup Plan
 
-Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-12-18**).
+Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-12-19**).
 
 > **Safety rule:** Do not move or delete scripts in `~/.local/bin/` without first updating any symlinks and `systemd` units pointing to them (e.g., `blindaje-seguridad.service` or `baliza-watchdog.service`).
 
@@ -18,7 +18,8 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/titan-hardware-root`
 - `~/.local/bin/titan-oneclick` (`v3.1`: incluye `titan-rutas --all` y purga de artefactos `~/.cache/yay`)
 - `~/.local/bin/titan-rutas` (`v3.1`: unificador XDG, sincronización de bookmarks Dolphin/GTK-3/GTK-4, permisos seguros e Inbox 24h en `~/Downloads`)
-- `~/.local/bin/titan-git-autopush` (`v1.0` + `titan-git-autopush.timer` cada 2h: sincronización y auto-push seguro hacia GitHub para `~/Proyectos/*` con guardrails anti-secretos/binarios y configuración en `~/.config/titan-git-autopush.conf`)
+- `~/.local/bin/titan-git-autopush` (`v1.1` + `titan-git-autopush.timer` cada 2h: sincronización y auto-push seguro hacia GitHub para `~/Proyectos/*` con guardrails anti-secretos/binarios, fast-forward/auto-rebase limpio mediante `SYNC_PULL_REPOS` y configuración en `~/.config/titan-git-autopush.conf`)
+- `~/.local/bin/titan-daily-readme` (`v1.0` + `titan-daily-readme.timer` diario `04:30 ART`, respaldo local + sync `ff-only` del workflow GitHub Actions `daily-readme-sync.yml` programado `04:03–04:19 ART` y respaldo nube `08:03–08:19 ART` en 5 repos activos no-Vercel; config en `~/.config/titan-daily-readme.conf`)
 - `~/.local/bin/titan-pkg-snapshot` (snapshot diario automatizado de paquetes Arch/AUR/Flatpak, unidades systemd y estado de salud en `snapshots/`, con sync a `origin/main`)
 - `~/.local/bin/titan-cachyos-sync` (sincronización de perfil scheduler/rendimiento)
 - `~/.local/bin/mantenimiento` (`mantenimiento-check.timer` lunes 10:00: backup `/etc`, limpieza pacman/journal y chequeo SMART)
