@@ -34,6 +34,7 @@ matrix-auto-backup.timer
 p11-kit-server.socket
 pipewire-pulse.socket
 pipewire.socket
+titan-daily-readme.timer
 titan-git-autopush.timer
 titan-mouse-debounce.service
 titan-pkg-snapshot.timer
