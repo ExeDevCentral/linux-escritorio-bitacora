@@ -100,4 +100,12 @@ struct system_state {
   * docker-desktop (15s stop cap)
 ```
 
+## /* FIELD NOTE: MID-LEVEL DEV + LINUX + AI */
+
+Running Arch/EndeavourOS as a mid-level developer is an honest mix of **control** and **friction**:
+
+- **The friction:** One update can stall a game at 20 FPS, break a UKI boot entry, or pin an iGPU to 99% on Alt-Tab. Alone, jumping from app code to kernel and driver triage feels heavy — hours of stale forum threads and fear of breaking your daily machine.
+- **The shift with AI:** Paired with AI, Linux stops being blind copy-paste and becomes a live workshop. You feel the real symptom and stay the operator; AI reads `journalctl`, `/proc`, and system configs beside you, turning days of low-level debugging into minutes.
+- **The result:** Friction turns into literacy. Instead of fearing the OS, you gradually understand every layer you live in — kernel, scheduler, firewall, GPU, and desktop — while keeping your time for building software.
+
 _Última revisión: 2026-12-23 14:15 ART_
