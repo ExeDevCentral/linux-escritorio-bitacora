@@ -492,3 +492,17 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
 ### Verification
 - `sudo ~/.local/bin/reparar-linux` completed cleanly; `titan-doctor --fast`: **`32 OK · 0 warnings · 0 failures`**.
 - `0` failed systemd units (system/user), `kdeconnectd` stopped, `docker.service` inactive (`docker.socket` active), `~/.cache/yay` trimmed `2084 MiB → 11 MiB`.
+
+### In-Game Mouse & Keyboard Input Latency Fix (19:30)
+- **Root causes identified live:**
+  1. `kwinrc` had `XwaylandEavesdrops=All` + `XwaylandEavesdropsMouse=true` (re-enforced by `matrixctl`), saturating `Xwayland` `Send-Q` to `1,049,088 B` on `steam` (`nice +16`) and growing to `23,040 B` on `gameoverlayui` (`nice +16`).
+  2. `titan-mouse-debounce` ran at `nice 0` (`109.8 s` wait vs `66.9 s` run in `schedstat`), logged synchronously to `stderr`/journald per bridged bounce, and swallowed genuine rapid `BTN_RIGHT` clicks (`135/157` journald entries were `41–70 ms` moving gaps with `0` bounces `<=10 ms`; `left_drag_ms=120` caused sticky drags).
+  3. `kcminputrc` keyboard repeat (`RepeatDelay=200`, `RepeatRate=45`) triggered unintended triple repeats and 45 Hz XWayland key bursts.
+  4. `scx_lavd` in `Auto` mode compacted threads during gameplay (`Xwayland` `301.8 s` wait), while `ananicy-cpp` assigned `steam`/`gameoverlayui` to `Launcher` (`nice +16`, `ioclass idle`).
+  5. Physical USB contention: `Sino Wealth USB Keyboard` (`258a:013b`) shares Bus 008 (`xhci-pci-prom21`) with the `8188eu` Wi-Fi Hotspot dongle.
+- **Changes applied:**
+  - Set `XwaylandEavesdrops=None`, `XwaylandEavesdropsMouse=false`, `XwaylandEisNoPrompt=false` in `~/.config/kwinrc` and `/home/exeq/Proyectos/matrix-os/bin/matrixctl`, plus `RepeatDelay=350` / `RepeatRate=30` in `~/.config/kcminputrc` (`qdbus6 org.kde.KWin /KWin reconfigure`).
+  - Upgraded `titan-mouse-debounce` with `Nice=-15`, `IOSchedulingClass=best-effort`/`0`, `verbose=false` (zero hot-path I/O), `0 ms` `BTN_RIGHT`/`middle_drag_ms`, refined desktop windows (`left=30/110ms`, `drag_hold=180ms`, `drag_dist=24`), automatic `GAMING` profile (`left=20/20ms`, `right=0/0ms`) triggered by `titan-game-active` or `modo-gamer`, and unit Test 5 in `--selftest`.
+  - Wired `titan-game-run` and `modo-gamer` to reload `titan-mouse-debounce.service` immediately and switch `scxctl -m gaming/auto` when `/etc/polkit-1/rules.d/50-titan-scx-loader.rules` is installed.
+  - Updated `~/.local/bin/blindaje-seguridad` with `/etc/ananicy.d/99-titan-gaming-input.rules` (`titan-mouse-deb` `nice -15`, `gameoverlayui` `nice 0`, `steam` `nice 5`, `ioclass best-effort`) and `/etc/polkit-1/rules.d/50-titan-scx-loader.rules` for passwordless local `wheel` scheduler mode switching.
+  - Applied via `reparar-linux` (`pkexec`, exit 0, `0` failed units); verified effective rules in `ananicy-cpp dump rules`, live `titan-mouse-deb` at `NI -15`, and passwordless `scxctl switch -m gaming` / `auto`.
