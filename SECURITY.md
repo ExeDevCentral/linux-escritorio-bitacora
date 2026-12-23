@@ -40,7 +40,7 @@ Verified status: `running`.
   - `ssh` and `dhcpv6-client` services permanently removed.
 - **`nm-shared` zone (`wlan0` interface — Hotspot):**
   - Only `dhcp`, `dns`, and `masquerade` enabled to allow NAT traffic for the `Red-Exeq-WiFi` hotspot.
-- **Docker zones:** `docker0` and bridge `br-adf4fab8589c` cleanly assigned to the `docker` zone (removed from `trusted` to prevent `ZONE_CONFLICT`).
+- **Docker zones:** `docker0` assigned to the `docker` zone (removed from `trusted`); static `docker-forwarding.xml` and orphan `br-adf4fab8589c` removed.
 - **Idempotent boot hook:** `blindaje-seguridad.service` only invokes `firewall-cmd --reload` when permanent zone settings actually drift, preventing boot-time races against `dockerd` iptables chains.
 
 ---
@@ -62,12 +62,13 @@ Verified status: `running`.
 - **Local broadcast protocols disabled:**
   - `LLMNR=no` and `MulticastDNS=no` in `systemd-resolved`.
   - `avahi-daemon` stopped and disabled.
+  - `kdeconnectd` blocked at XDG autostart and user D-Bus (`~/.local/share/dbus-1/services/org.kde.kdeconnect.service` → `/usr/bin/false`), closing `1716` and `5353/udp`.
 
 ---
 
 ## 5. Docker Isolation, Coredumps & Logs
 
-- **Docker (`/etc/docker/daemon.json`):** configured with `"ip": "127.0.0.1"` and `"live-restore": true` so published ports bind to `localhost` by default.
+- **Docker (`/etc/docker/daemon.json`):** configured with `"ip": "127.0.0.1"` and `"live-restore": true` so published ports bind to `localhost` by default. `docker.socket` runs on-demand (`docker.service` and `containerd.service` disabled).
 - **Coredumps (`/etc/systemd/coredump.conf.d/security.conf`):** `Storage=none` and `ProcessSizeMax=0` (prevents dumping sensitive process memory to disk).
 - **Journald:** retention/size cap applied (`--vacuum-size=100M --vacuum-time=7d`).
 
@@ -89,3 +90,12 @@ Verified status: `running`.
   - `~/.password-store/`
 - **Sensitive files hygiene (`2026-11-21`):** verified `~/Downloads/` is completely clean of exposed IDs (`dni_*`) and recovery keys (`Mozilla-Recovery-Key*` relocated to `~/.seguridad/documentos/`).
 - **Automated Configuration Vault (`matrix-auto-backup.timer`, `2026-11-21`):** daily persistent `systemd --user` timer (`Nice=19`, `IOSchedulingClass=idle`) running `~/.local/bin/matrix-auto-backup` to store rolling 7-day `chmod 600` snapshots in `~/.local/share/matrix-backups/` (`chmod 700`) protecting KDE/KWin, Matrix OS, `~/.local/bin`, and `~/.gemini/config/`.
+
+---
+
+## 7. Input, Privilege & Sandbox Hardening (`2026-12-23`)
+
+- **Least-privilege input:** `exeq` removed from `autologin` and `input`; `70-titan-uinput.rules` grants `uaccess` ACL only to `/dev/uinput` and Logitech G203 (`046d:c092`), keeping keyboards restricted to `root:input 0660`.
+- **Root script isolation:** `/usr/local/bin/{titan-blindaje-root.sh,optimizar-todo-hardware.sh}` locked to `root:root 755`; removed `$HOME`/`/tmp` execution, fixed `/tmp` log redirects, and silent self-overwrite.
+- **CPU hardening:** `kernel.split_lock_mitigate=1` enabled via `99-ryzen-gaming.conf`.
+- **Browser sandbox:** Firefox RDD sandbox restored (removed `MOZ_DISABLE_RDD_SANDBOX`).

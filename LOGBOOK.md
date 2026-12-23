@@ -471,21 +471,24 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
 
 ---
 
-## 2026-12-23 — Hardening & Fluidity Upgrade (Fase 1 + Fase 2 + Post-Upgrade Remediation)
+## 2026-12-23 — Hardening, Fluidity & TITAN Sync
 
-### Applied & Verified (Upgrade + Fase 1 + Fase 2)
-- `pacman -Syu` (`09:05`, 20 pkgs including `base`, `power-profiles-daemon`, `discord`, `kimageformats`, `zellij`, `pandoc`/haskell) plus Mesa `26.3.3-1` & AUR (`01:18–01:21`); kernel `7.3.9-arch1-1` synced with `0` failed units and `0` `.pacnew`/`.pacsave` files.
-- Fase 1 (user session): removed `MOZ_DISABLE_RDD_SANDBOX` from `~/.config/plasma-workspace/env/10-amd-radeon-media.sh` (Firefox RDD sandbox restored), applied WirePlumber `50-alsa-hi-res-low-latency.conf` (`S32LE 48000Hz`, `512×4`, `headroom=256`, `suspend=5s`, `pause-on-idle=true`), added `org.kde.kdeconnect.daemon.desktop` (`Hidden=true`).
-- Fase 2 (root via `aplicar-fase2-root.sh`): installed `root:root 755 /usr/local/bin/titan-blindaje-root.sh` (`split_lock_mitigate=1`, `compaction_proactiveness=20`, native `usbhid` polling `0`, `ananicy-cpp` `MemoryHigh=48M`/`MemoryMax=128M` + `99-titan-antigravity.rules`, `scx_loader` `Auto`, scoped `70-titan-uinput.rules` for `046d:c092`); moved Docker to on-demand `docker.socket`; disabled `lactd.service`; removed conflicting static `docker-forwarding.xml` and orphan `br-adf4fab8589c` from firewalld; removed `exeq` from `autologin` and `input` groups.
+### Security & System
+- **Upgrades:** `pacman -Syu` (`Mesa 26.3.3-1`, `power-profiles-daemon 0.30-2`, `base`, AUR) on kernel `7.3.9-arch1-1` (`6.18.70-1-lts` fallback).
+- **LPE hardening:** `/usr/local/bin/{titan-blindaje-root.sh,optimizar-todo-hardware.sh}` locked to `root:root 755`; removed user-writable `$HOME`/`/tmp` execution and silent self-overwrite; logs routed via `mktemp /run/...` → `/var/log/titan-blindaje-last.log`.
+- **Input & sandbox:** Removed `exeq` from `autologin` and `input`; scoped `70-titan-uinput.rules` `uaccess` ACL to `/dev/uinput` + Logitech G203 (`046d:c092`) only (keyboards locked to `root:input 0660`); restored Firefox RDD sandbox (removed `MOZ_DISABLE_RDD_SANDBOX`).
+- **Services & network:** Enabled `docker.socket` on-demand (`docker.service`/`containerd.service`/`lactd.service` disabled); removed static `docker-forwarding.xml` and orphan `br-adf4fab8589c` in `firewalld`; blocked `kdeconnectd` (autostart + D-Bus `/usr/bin/false`, closing `1716` and `5353/udp`).
+- **Kernel & perms:** Enabled `kernel.split_lock_mitigate=1`, `vm.compaction_proactiveness=20`, native `usbhid` polling (`0`), `0755` on drop-in dirs, and reordered `95-pipewire-realtime.conf` (`@gamemode` before `@audio`).
 
-### Post-Upgrade Remediation (User-space & Source Scripts)
-- **LPE & `usbhid` regression removed in `titan-hardware-root`:** dropped `/tmp/titan-cachyos-build` `pacman -U` block, dropped `usbhid` writes of `1`, switched execution to `/usr/local/bin/titan-blindaje-root.sh`, moved log output from fixed `/tmp/titan-blindaje-last.log` to `mktemp /run/...` → `/var/log/titan-blindaje-last.log`, removed self-overwrite `install "$0" /usr/local/bin/optimizar-todo-hardware.sh`. Updated callers (`titan-oneclick`, `actualizar-todo`, `optimizar-ryzen`, `centro_de_control.py`) to prefer `/usr/local/bin/` root binaries.
-- **`blindaje-seguridad` hardening:** explicit `chmod 755` on `/etc/systemd/system/ananicy-cpp.service.d`, `/etc/scx_loader`, and `/etc/systemd/coredump.conf.d`; reordered `95-pipewire-realtime.conf` so `@audio` (`nice -19`) follows `@gamemode` (`nice -15`).
-- **`kdeconnectd` blocked at D-Bus layer:** added `~/.local/share/dbus-1/services/org.kde.kdeconnect.service` (`Exec=/usr/bin/false`), reloaded session D-Bus config, and stopped active `kdeconnectd` (clearing TCP/UDP `1716` and mDNS `5353/udp`).
-- **`titan-mouse-debounce.service` race fixed:** moved `WantedBy=default.target` → `graphical-session.target` with `PartOf=graphical-session.target` so it starts after `logind` grants `uaccess` ACLs on `/dev/uinput`.
-- **Session env deduplicated & `titan-doctor` aligned:** unified `MESA_SHADER_CACHE_MAX_SIZE=12G` in `99-amd-ryzen-gaming.conf`, removed duplicate exports from `10-amd-radeon-media.sh`, updated `titan-doctor` to query live `scxctl get` mode, and purged `~/.cache/yay` build artifacts.
-- **Root installer scripts aligned:** `reparar-linux` and `aplicar-fase2-root.sh` now validate (`bash -n`) and install both `titan-blindaje-root.sh` and `optimizar-todo-hardware.sh` as `root:root 755`.
-- **TITAN Gaming/Work Sync & Alt-Tab iGPU Fix:** `titan-game-run` now sets `engine_no_focus_sleep=50` + `fps_max_ui=75` (also applied in `autoexec.cfg` and both `machine_convars.vcfg`) to stop Dota 2 from pinning the Radeon 740M at 99% while unfocused, and writes PID-verified `titan-game-active` runtime marker; `optimizar-dota2` fixed `setting.r_low_latency="0"` and `chmod 0644` before write; `centro_de_control.py` now displays `AUTO:<GAME>` and live `SCX:<MODE>` (e.g. `SCX:AUTO`); `matrix-hud-probe` recognizes `titan-game-active` and skips `docker ps` when `docker.service` is inactive so it does not trigger `docker.socket`.
+### Audio, Wi-Fi & Scheduling
+- **Scheduler & Ananicy:** Switched `scx_loader` (`scx_lavd`) to `Auto`; capped `ananicy-cpp` at `MemoryHigh=48M` / `MemoryMax=128M` with `99-titan-antigravity.rules`.
+- **Audio & input:** Applied WirePlumber `S32LE 48kHz` (`512x4`, `headroom=256`, `pause-on-idle=true`); moved `titan-mouse-debounce.service` to `graphical-session.target` to avoid boot `uaccess` race.
+- **Wi-Fi `8188eu/5.3.9`:** Patched NULL-BSSID `cfg80211_connect_result` crash (`WLAN_STATUS_UNSPECIFIED_FAILURE`) and rebuilt DKMS for `7.3.9-arch1-1` and `6.18.70-1-lts`.
 
-### Pending Single Root Step
-- Run `sudo /home/exeq/.local/bin/reparar-linux` to sync `/usr/local/bin/{titan-blindaje-root.sh,optimizar-todo-hardware.sh}`, fix `0755` on `/etc/systemd/system/ananicy-cpp.service.d`, apply reordered `/etc/security/limits.d/95-pipewire-realtime.conf`, and patch/rebuild `8188eu/5.3.9` DKMS against the NULL-BSSID `cfg80211_connect_result` crash.
+### TITAN Gaming/Work Sync
+- **Alt-Tab GPU fix:** Set `engine_no_focus_sleep=50` and `fps_max_ui=75` in `titan-game-run`, `autoexec.cfg`, and `machine_convars.vcfg` so unfocused Dota 2 yields the 4-CU Radeon 740M while keeping `150 FPS` in-game; fixed `r_low_latency=0` + `chmod 0644` in `optimizar-dota2`.
+- **Panel & HUD sync:** Added PID-verified `titan-game-active` marker (`AUTO:<GAME>`) and live `SCX:<MODE>` badge in `centro_de_control.py` and `matrix-hud-probe`; guarded `docker ps` in `matrix-hud-probe` so it never wakes `docker.socket`.
+
+### Verification
+- `sudo ~/.local/bin/reparar-linux` completed cleanly; `titan-doctor --fast`: **`32 OK · 0 warnings · 0 failures`**.
+- `0` failed systemd units (system/user), `kdeconnectd` stopped, `docker.service` inactive (`docker.socket` active), `~/.cache/yay` trimmed `2084 MiB → 11 MiB`.

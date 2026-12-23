@@ -24,7 +24,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/titan-cachyos-sync` (sincronización de perfil scheduler/rendimiento)
 - `~/.local/bin/mantenimiento` (`mantenimiento-check.timer` lunes 10:00: backup `/etc`, limpieza pacman/journal y chequeo SMART)
 - `~/.local/bin/matrix2040` (orquestador Matrix 2040 // Proyecto Humano Trinity: temas `2040`/`classic`, lockscreen, wallpaper volumétrico y rollback atómico)
-- `~/.local/bin/titan-mouse-debounce` (`v1.0` + `titan-mouse-debounce.service`: daemon C `evdev`/`uinput` de latencia 0 ms en pulsación con debounce adaptativo de soltado para microswitch Logitech G203 LIGHTSYNC; fuente en `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`, config en `~/.config/titan-mouse-debounce.conf`)
+- `~/.local/bin/titan-mouse-debounce` (`v1.0` + `titan-mouse-debounce.service` under `graphical-session.target`: C `evdev`/`uinput` debouncer for Logitech G203 using `uaccess` ACL; source in `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`)
 - `~/.local/bin/respaldo-usb`
 - `~/.local/bin/centro_de_control.py` (`v3.1`: accesos directos `[shots]`, `[dl]` y `[ordenar]`)
 
@@ -33,7 +33,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/compartir_internet.py`
 
 ### Gaming, Desktop & Utilities
-- `~/.local/bin/titan-game-run` (`v3.1` CachyOS-style gaming wrapper: holds `amd-pstate-epp=performance` via `powerprofilesctl launch`, unlocks Radeon 740M DPM to `2799 MHz` via Polkit `gpuclockctl`, routes Dota 2 to `<1s` NVMe RADV shader cache `~/.cache/dota2_radv_cache`, and read-only locks `video.txt` `chmod 444` with `r_low_latency=0` against the `Mesa 26.3.1` `VK_AMD_anti_lag` sleep bug)
+- `~/.local/bin/titan-game-run` (`v3.1` CachyOS gaming wrapper: `amd-pstate-epp=performance`, Radeon 740M DPM `high`, NVMe RADV cache, `video.txt` `0444` lock with `r_low_latency=0`, `engine_no_focus_sleep=50`, `fps_max_ui=75`, PID-verified `titan-game-active` marker)
 - `~/.local/bin/jugar-wow`, `wow`, `modo-gamer`, `wow-addons-manager`
 - `~/.local/bin/cambiar-fondo-espacio` (invoked by `~/Escritorio/Cambiar-Fondo-Espacial.desktop`)
 - `~/.local/bin/cambiar-fondo-matrix` (activates 1080p Matrix Digital Rain wallpaper loop with `PauseMode=3` for zero gaming overhead)
