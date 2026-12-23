@@ -3,13 +3,11 @@ ananicy-cpp.service
 apparmor.service
 blindaje-seguridad.service
 clamav-freshclam.service
-containerd.service
-docker.service
+docker.socket
 earlyoom.service
 firewalld.service
 fstrim.timer
 getty@.service
-lactd.service
 linux-modules-cleanup.service
 NetworkManager-dispatcher.service
 NetworkManager.service
