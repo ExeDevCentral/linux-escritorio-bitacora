@@ -468,3 +468,24 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
 - `2026-12-19` GitHub contribution calendar increased `0` → `15`.
 - `titan-daily-readme` confirmed `checked=5 already_ok=5 pushed=0 dispatched=0 synced=1 errors=0`; `titan-daily-readme.timer` armed for `Sun 2026-12-20 04:30:10 -03`; `titan-git-autopush --dry-run` finished with `blocked=0 errors=0`.
 - `AirForge` local WIP (`ioctl_cfg80211.c`, `patches/0005-cfg80211-connect-result-null-bssid-fix.patch`) preserved untouched.
+
+---
+
+## 2026-12-23 — Hardening & Fluidity Upgrade (Fase 1 + Fase 2 + Post-Upgrade Remediation)
+
+### Applied & Verified (Upgrade + Fase 1 + Fase 2)
+- `pacman -Syu` (`09:05`, 20 pkgs including `base`, `power-profiles-daemon`, `discord`, `kimageformats`, `zellij`, `pandoc`/haskell) plus Mesa `26.3.3-1` & AUR (`01:18–01:21`); kernel `7.3.9-arch1-1` synced with `0` failed units and `0` `.pacnew`/`.pacsave` files.
+- Fase 1 (user session): removed `MOZ_DISABLE_RDD_SANDBOX` from `~/.config/plasma-workspace/env/10-amd-radeon-media.sh` (Firefox RDD sandbox restored), applied WirePlumber `50-alsa-hi-res-low-latency.conf` (`S32LE 48000Hz`, `512×4`, `headroom=256`, `suspend=5s`, `pause-on-idle=true`), added `org.kde.kdeconnect.daemon.desktop` (`Hidden=true`).
+- Fase 2 (root via `aplicar-fase2-root.sh`): installed `root:root 755 /usr/local/bin/titan-blindaje-root.sh` (`split_lock_mitigate=1`, `compaction_proactiveness=20`, native `usbhid` polling `0`, `ananicy-cpp` `MemoryHigh=48M`/`MemoryMax=128M` + `99-titan-antigravity.rules`, `scx_loader` `Auto`, scoped `70-titan-uinput.rules` for `046d:c092`); moved Docker to on-demand `docker.socket`; disabled `lactd.service`; removed conflicting static `docker-forwarding.xml` and orphan `br-adf4fab8589c` from firewalld; removed `exeq` from `autologin` and `input` groups.
+
+### Post-Upgrade Remediation (User-space & Source Scripts)
+- **LPE & `usbhid` regression removed in `titan-hardware-root`:** dropped `/tmp/titan-cachyos-build` `pacman -U` block, dropped `usbhid` writes of `1`, switched execution to `/usr/local/bin/titan-blindaje-root.sh`, moved log output from fixed `/tmp/titan-blindaje-last.log` to `mktemp /run/...` → `/var/log/titan-blindaje-last.log`, removed self-overwrite `install "$0" /usr/local/bin/optimizar-todo-hardware.sh`. Updated callers (`titan-oneclick`, `actualizar-todo`, `optimizar-ryzen`, `centro_de_control.py`) to prefer `/usr/local/bin/` root binaries.
+- **`blindaje-seguridad` hardening:** explicit `chmod 755` on `/etc/systemd/system/ananicy-cpp.service.d`, `/etc/scx_loader`, and `/etc/systemd/coredump.conf.d`; reordered `95-pipewire-realtime.conf` so `@audio` (`nice -19`) follows `@gamemode` (`nice -15`).
+- **`kdeconnectd` blocked at D-Bus layer:** added `~/.local/share/dbus-1/services/org.kde.kdeconnect.service` (`Exec=/usr/bin/false`), reloaded session D-Bus config, and stopped active `kdeconnectd` (clearing TCP/UDP `1716` and mDNS `5353/udp`).
+- **`titan-mouse-debounce.service` race fixed:** moved `WantedBy=default.target` → `graphical-session.target` with `PartOf=graphical-session.target` so it starts after `logind` grants `uaccess` ACLs on `/dev/uinput`.
+- **Session env deduplicated & `titan-doctor` aligned:** unified `MESA_SHADER_CACHE_MAX_SIZE=12G` in `99-amd-ryzen-gaming.conf`, removed duplicate exports from `10-amd-radeon-media.sh`, updated `titan-doctor` to query live `scxctl get` mode, and purged `~/.cache/yay` build artifacts.
+- **Root installer scripts aligned:** `reparar-linux` and `aplicar-fase2-root.sh` now validate (`bash -n`) and install both `titan-blindaje-root.sh` and `optimizar-todo-hardware.sh` as `root:root 755`.
+- **TITAN Gaming/Work Sync & Alt-Tab iGPU Fix:** `titan-game-run` now sets `engine_no_focus_sleep=50` + `fps_max_ui=75` (also applied in `autoexec.cfg` and both `machine_convars.vcfg`) to stop Dota 2 from pinning the Radeon 740M at 99% while unfocused, and writes PID-verified `titan-game-active` runtime marker; `optimizar-dota2` fixed `setting.r_low_latency="0"` and `chmod 0644` before write; `centro_de_control.py` now displays `AUTO:<GAME>` and live `SCX:<MODE>` (e.g. `SCX:AUTO`); `matrix-hud-probe` recognizes `titan-game-active` and skips `docker ps` when `docker.service` is inactive so it does not trigger `docker.socket`.
+
+### Pending Single Root Step
+- Run `sudo /home/exeq/.local/bin/reparar-linux` to sync `/usr/local/bin/{titan-blindaje-root.sh,optimizar-todo-hardware.sh}`, fix `0755` on `/etc/systemd/system/ananicy-cpp.service.d`, apply reordered `/etc/security/limits.d/95-pipewire-realtime.conf`, and patch/rebuild `8188eu/5.3.9` DKMS against the NULL-BSSID `cfg80211_connect_result` crash.

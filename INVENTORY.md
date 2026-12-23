@@ -1,6 +1,6 @@
 # System Inventory & Cleanup Plan
 
-Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-12-19**).
+Verified map of custom scripts, symlinks, system configurations, and unorganized files (updated **2026-12-23**).
 
 > **Safety rule:** Do not move or delete scripts in `~/.local/bin/` without first updating any symlinks and `systemd` units pointing to them (e.g., `blindaje-seguridad.service` or `baliza-watchdog.service`).
 
@@ -87,14 +87,20 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
   - `8188eu.conf` + `blacklist-rtl8xxxu.conf` — stable USB Wi-Fi driver with power saving disabled
   - `blacklist-watchdog.conf` — blocks AMD hardware watchdog (`sp5100_tco`)
   - `blacklist-legacy-netfilter.conf` — blocks deprecated netfilter helpers (`nf_conntrack_irc`, `pptp`, `h323`)
-  - `snd-hda-intel-ultra.conf` (`power_save=0`) + `usbhid-1000hz.conf` (`1ms` USB polling)
+  - `snd-hda-intel-ultra.conf` (`power_save=0`); `usbhid-1000hz.conf` removed (native USBHID polling `0`, G203 negotiates 1000 Hz in hardware)
   - `/etc/modules-load.d/bbr.conf` — `tcp_bbr` + `sch_cake` + `sch_fq` (fixes early-boot `systemd-sysctl` `default_qdisc` error)
   - `/etc/conf.d/wireless-regdom` — `WIRELESS_REGDOM="AR"`
+- **Ananicy, Scheduler & Services:**
+  - `/etc/ananicy.d/00-default/99-titan-antigravity.rules` — `antigravity` nice `0`, `language_server` nice `2` / `ionice 4`
+  - `/etc/systemd/system/ananicy-cpp.service.d/memory.conf` — cgroup cap `MemoryHigh=48M`, `MemoryMax=128M`
+  - `/etc/scx_loader/config.toml` — `scx_lavd` with `default_mode = "Auto"`
+  - `docker.socket` enabled on demand (`docker.service` / `containerd.service` / `lactd.service` disabled)
+  - `~/.local/share/dbus-1/services/org.kde.kdeconnect.service` — D-Bus override (`Exec=/usr/bin/false`) blocking `kdeconnectd` auto-activation and mDNS `5353/udp`
 - **udev Rules (`/etc/udev/rules.d/`):**
   - `51-microcontrollers-mtk.rules` — ESP32 / CP210x / MediaTek
   - `60-nvme-performance.rules` — `ENV{DEVTYPE}=="disk"`, `scheduler=none`, `read_ahead_kb=256`, `rq_affinity=2`
   - `65-usb-peripherals-lowlatency.rules` — disables USB autosuspend on mouse, keyboard, and webcam
-  - `70-titan-uinput.rules` — non-root `/dev/uinput` access for `titan-mouse-debounce`
+  - `70-titan-uinput.rules` — non-root `/dev/uinput` and G203 (`046d:c092`) `uaccess` ACL for `titan-mouse-debounce` (keyboards stay `root:input 0660`)
   - `99-logitech-c310.rules` — automatic configuration for Logitech C310 webcam
 - **Networking (`/etc/NetworkManager/conf.d/`):**
   - `00-mac-randomization.conf`
