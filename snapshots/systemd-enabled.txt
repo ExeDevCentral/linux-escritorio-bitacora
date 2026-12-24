@@ -2,7 +2,6 @@
 ananicy-cpp.service
 apparmor.service
 blindaje-seguridad.service
-clamav-freshclam.service
 docker.socket
 earlyoom.service
 firewalld.service
@@ -11,7 +10,6 @@ getty@.service
 linux-modules-cleanup.service
 NetworkManager-dispatcher.service
 NetworkManager.service
-NetworkManager-wait-online.service
 paccache.timer
 plasmalogin.service
 power-profiles-daemon.service

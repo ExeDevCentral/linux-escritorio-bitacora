@@ -5,8 +5,6 @@ chatgpt-desktop
 claude-code
 claude-desktop
 cursor-bin
-docker-desktop
-klassy-bin
 kwin6-effects-burn-my-windows
 kwin-effect-rounded-corners
 kwin-effects-better-blur-dx

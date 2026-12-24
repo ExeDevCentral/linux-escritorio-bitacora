@@ -51,6 +51,8 @@ dmidecode
 dmraid
 dnsmasq
 docker
+docker-buildx
+docker-compose
 dolphin
 dolphin-plugins
 dosfstools
@@ -116,7 +118,6 @@ jq
 kate
 kcalc
 kde-cli-tools
-kdeconnect
 kdegraphics-thumbnailers
 kde-gtk-config
 kdenetwork-filesharing
@@ -130,7 +131,6 @@ kinfocenter
 kio-admin
 kio-extras
 kio-fuse
-kitty
 konsole
 kscreen
 kwallet-pam
