@@ -24,7 +24,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/titan-cachyos-sync` (sincronización de perfil scheduler/rendimiento)
 - `~/.local/bin/mantenimiento` (`mantenimiento-check.timer` lunes 10:00: backup `/etc`, limpieza pacman/journal y chequeo SMART)
 - `~/.local/bin/matrix2040` (orquestador Matrix 2040 // Proyecto Humano Trinity: temas `2040`/`classic`, lockscreen, wallpaper volumétrico y rollback atómico)
-- `~/.local/bin/titan-mouse-debounce` (`v1.0` + `titan-mouse-debounce.service` under `graphical-session.target`: C `evdev`/`uinput` debouncer for Logitech G203 using `uaccess` ACL; source in `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`)
+- `~/.local/bin/titan-mouse-debounce` (`v3.0` + `titan-mouse-debounce.service` under `graphical-session.target`: bounded anti-chatter C `evdev`/`uinput` debouncer for Logitech G203 using `uaccess` ACL, `left=32/95ms`, `max_click_chain=55ms`, `max_drag_chain=130ms`, `8/8` `--selftest`; source in `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`)
 - `~/.local/bin/respaldo-usb`
 - `~/.local/bin/centro_de_control.py` (`v3.1`: accesos directos `[shots]`, `[dl]` y `[ordenar]`)
 
@@ -40,18 +40,17 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/matrixctl` (master orchestrator for `~/Proyectos/matrix-os`: `apply`, `profile`, `wallpaper`, `hub`, `cockpit`, `doctor`, `install-deps`, `rollback`)
 - `~/.local/bin/matrix-hud-probe` (low-overhead JSON `/proc` + `/sys` + Dev/Ops/Audio telemetry probe for `org.matrix.hud` v2)
 - `~/.local/bin/matrix-deploy-hub` (PyQt6 CRT GUI + `--tui` monitor for dev ports, PM2, Docker, Git radar, Vercel/GH)
-- `~/.local/bin/matrix-cockpit` (4-pane Operator Cockpit launcher via Zellij or native Kitty 0.50 splits)
+- `~/.local/bin/matrix-cockpit` (4-pane Operator Cockpit launcher via Zellij in Konsole)
 - `~/.local/bin/convert-to-instagram`
 - `~/.local/bin/entrar-a-bios`
 - `~/.local/bin/reparar-linux` (one-shot root repair: validates UKI `.cmdline` with `objcopy`, syncs idempotent `blindaje-seguridad`, masks non-UKI `dracut` hooks, sets `WIRELESS_REGDOM="AR"`, disables `irqbalance`/`usbguard`)
 - `~/.local/bin/limpiar-disco-root` (system cleanup: orphan purge, `paccache -rk0`, orphaned system Flatpak `ostree prune`, journal vacuum, `fstrim -a`)
 - `~/.local/bin/agy`, `antigravity`, `gh`, `vc`, `vercel`
-- `~/.config/systemd/user/docker-desktop.service.d/timeout.conf` (`TimeoutStopSec=15s` shutdown hang fix)
 - `~/Documents/MANUAL_LINUX_ENDEAVOUROS_EXEQ.md` (offline host-specific Linux & UKI reference manual)
 - `~/Desktop/LEEME_INICIAR_DESDE_BASH.txt` & `~/Documents/LEEME_INICIAR_DESDE_BASH.txt` (emergency low-resource bash / TTY rescue guide)
 
 ### Desktop Aesthetics, Terminal & Telemetry Paths (XDG Standard)
-- `~/.config/kitty/kitty.conf` (`JetBrainsMono Nerd Font`, `#000000` / `#00ff41`, `0.90` opacity, `zsh`)
+- `~/.config/konsolerc` + `~/.local/share/konsole/Matrix.{profile,colorscheme}` (`JetBrainsMono Nerd Font`, `#000000` / `#00ff41`, `zsh`)
 - `~/.config/starship.toml`, `~/.zshrc`, `~/.cache/zsh/` (`zsh-autosuggestions` + `zsh-syntax-highlighting`)
 - `~/.config/fastfetch/{config.jsonc,matrix-logo.txt}`
 - `~/.config/btop/{btop.conf,themes/matrix.theme}`, `~/.config/cava/config`, `~/.config/yakuakerc`
@@ -83,8 +82,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
   - `/etc/kernel/install.conf` (`0644`, `layout=uki`)
   - `/etc/kernel/install.d/{50-dracut-kifd,50-dracut-fallback,90-loaderentry-kifd,90-loaderentry-fallback}.install -> /dev/null` — masked duplicate non-UKI hooks
 - **Kernel Modules (`/etc/modprobe.d/`, `/etc/modules-load.d/`):**
-  - `amdgpu.conf` — `ppfeaturemask=0xffffffff`
-  - `8188eu.conf` + `blacklist-rtl8xxxu.conf` — stable USB Wi-Fi driver with power saving disabled
+  - `8188eu.conf` + `blacklist-rtl8xxxu.conf` — stable USB Wi-Fi driver with power saving disabled (`amdgpu.conf` Overdrive removed 2026-12-24)
   - `blacklist-watchdog.conf` — blocks AMD hardware watchdog (`sp5100_tco`)
   - `blacklist-legacy-netfilter.conf` — blocks deprecated netfilter helpers (`nf_conntrack_irc`, `pptp`, `h323`)
   - `snd-hda-intel-ultra.conf` (`power_save=0`); `usbhid-1000hz.conf` removed (native USBHID polling `0`, G203 negotiates 1000 Hz in hardware)
@@ -94,12 +92,12 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
   - `/etc/ananicy.d/00-default/99-titan-antigravity.rules` — `antigravity` nice `0`, `language_server` nice `2` / `ionice 4`
   - `/etc/systemd/system/ananicy-cpp.service.d/memory.conf` — cgroup cap `MemoryHigh=48M`, `MemoryMax=128M`
   - `/etc/scx_loader/config.toml` — `scx_lavd` with `default_mode = "Auto"`
-  - `docker.socket` enabled on demand (`docker.service` / `containerd.service` / `lactd.service` disabled)
-  - `~/.local/share/dbus-1/services/org.kde.kdeconnect.service` — D-Bus override (`Exec=/usr/bin/false`) blocking `kdeconnectd` auto-activation and mDNS `5353/udp`
+  - `docker.socket` enabled on demand (`docker.service` / `containerd.service` / `lactd.service` / `clamav-freshclam.service` / `NetworkManager-wait-online.service` disabled; `docker-desktop`, `klassy-bin`, and `kdeconnect` uninstalled 2026-12-24; official `docker-compose` + `docker-buildx` installed)
+  - `/usr/local/bin/titan-kwin-abi-check.sh` + `/etc/pacman.d/hooks/98-kwin-abi-guard.hook` — post-upgrade ABI guard for AUR C++ KWin plugins (`kwin`, `plasma-workspace`, `qt6-base`)
 - **udev Rules (`/etc/udev/rules.d/`):**
   - `51-microcontrollers-mtk.rules` — ESP32 / CP210x / MediaTek
   - `60-nvme-performance.rules` — `ENV{DEVTYPE}=="disk"`, `scheduler=none`, `read_ahead_kb=256`, `rq_affinity=2`
-  - `65-usb-peripherals-lowlatency.rules` — disables USB autosuspend on mouse, keyboard, and webcam
+  - `65-usb-peripherals-lowlatency.rules` — disables USB autosuspend on mouse, keyboard, webcam, and RTL8188EUS Wi-Fi (`0bda:{8179,0179,f179}`)
   - `70-titan-uinput.rules` — non-root `/dev/uinput` and G203 (`046d:c092`) `uaccess` ACL for `titan-mouse-debounce` (keyboards stay `root:input 0660`)
   - `99-logitech-c310.rules` — automatic configuration for Logitech C310 webcam
 - **Networking (`/etc/NetworkManager/conf.d/`):**

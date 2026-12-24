@@ -3,7 +3,7 @@
 Technical documentation of kernel hardening, network privacy, firewall rules, and access controls deployed on EndeavourOS.
 
 - **Master script:** `~/.local/bin/blindaje-seguridad` (installed at `/usr/local/bin/titan-blindaje-root.sh`)
-- **Boot persistence:** `/etc/systemd/system/blindaje-seguridad.service` (`enabled`, `Type=oneshot`, `After=network-online.target firewalld.service NetworkManager.service systemd-resolved.service`)
+- **Boot persistence:** `/etc/systemd/system/blindaje-seguridad.service` (`enabled`, `Type=oneshot`, `After=firewalld.service NetworkManager.service systemd-resolved.service`)
 
 ---
 
@@ -26,7 +26,7 @@ Technical documentation of kernel hardening, network privacy, firewall rules, an
 - **Kernel Memory, BPF, Process & Filesystem Protections:**
   - `net.core.bpf_jit_harden = 2`, `kernel.unprivileged_bpf_disabled = 1`.
   - `kernel.kptr_restrict = 2`, `kernel.dmesg_restrict = 1`, `fs.suid_dumpable = 0`.
-  - `kernel.yama.ptrace_scope = 1`, `kernel.randomize_va_space = 2`, `kernel.sysrq = 0`, `dev.tty.ldisc_autoload = 0`.
+  - `kernel.yama.ptrace_scope = 1`, `kernel.randomize_va_space = 2`, `kernel.sysrq = 176` (`sync`/`remount-ro`/`reboot` seguros `Alt+SysRq+REISUB`), `dev.tty.ldisc_autoload = 0`.
   - `fs.protected_hardlinks = 1`, `fs.protected_symlinks = 1`, `fs.protected_fifos = 2`, `fs.protected_regular = 2`.
 
 ---
@@ -62,7 +62,7 @@ Verified status: `running`.
 - **Local broadcast protocols disabled:**
   - `LLMNR=no` and `MulticastDNS=no` in `systemd-resolved`.
   - `avahi-daemon` stopped and disabled.
-  - `kdeconnectd` blocked at XDG autostart and user D-Bus (`~/.local/share/dbus-1/services/org.kde.kdeconnect.service` → `/usr/bin/false`), closing `1716` and `5353/udp`.
+  - `kdeconnect` package cleanly uninstalled (`2026-12-24`), removing `kdeconnectd`, D-Bus stub, autostart entry, and Plasma tray applet (`1716` and `5353/udp` eliminated).
 
 ---
 
@@ -76,9 +76,9 @@ Verified status: `running`.
 
 ## 6. Antivirus, Secure Boot & Directory Permissions
 
-- **ClamAV:** installed on `2026-11-04` with `clamav-freshclam.service` enabled for signature updates.
+- **ClamAV:** installed on `2026-11-04`; `clamav-freshclam.service` disabled at boot (`2026-12-24`) since `clamd` is not running (on-demand usage via `sudo freshclam` + `clamscan`).
 - **AppArmor:** active (`apparmor.service` enabled; kernel LSM stack `capability,landlock,lockdown,yama,apparmor,bpf` loaded via UKI cmdline).
-- **OOM Protection:** `earlyoom.service` active with D-Bus notifications.
+- **OOM Protection:** `earlyoom.service` active (`-m 5 -s 10`, D-Bus notifications) with explicit protection for `kwin_wayland`, `plasmashell`, `pipewire`, `wireplumber`, and `titan-mouse-deb`.
 - **Desktop Hardware Services Posture (`2026-11-21`):**
   - `irqbalance.service` disabled (unnecessary on single-socket AMD Ryzen 5 8500G; eliminates thermal and NVMe managed-IRQ `Permission denied` log spam).
   - `usbguard.service` disabled by default (package retained for opt-in use via `ENABLE_USBGUARD=1`, preventing silent lockout of hotplugged USB drives, phones, and ESP32/UART microcontrollers).
@@ -97,5 +97,5 @@ Verified status: `running`.
 
 - **Least-privilege input:** `exeq` removed from `autologin` and `input`; `70-titan-uinput.rules` grants `uaccess` ACL only to `/dev/uinput` and Logitech G203 (`046d:c092`), keeping keyboards restricted to `root:input 0660`.
 - **Root script isolation:** `/usr/local/bin/{titan-blindaje-root.sh,optimizar-todo-hardware.sh}` locked to `root:root 755`; removed `$HOME`/`/tmp` execution, fixed `/tmp` log redirects, and silent self-overwrite.
-- **CPU hardening:** `kernel.split_lock_mitigate=1` enabled via `99-ryzen-gaming.conf`.
+- **CPU tuning:** `kernel.split_lock_mitigate = 0` (adjusted `2026-12-24` in `99-ryzen-gaming.conf` to avoid microstutters in Wine/Proton/gaming).
 - **Browser sandbox:** Firefox RDD sandbox restored (removed `MOZ_DISABLE_RDD_SANDBOX`).
