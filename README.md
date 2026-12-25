@@ -108,4 +108,4 @@ Running Arch/EndeavourOS as a mid-level developer is an honest mix of **control*
 - **The shift with AI:** Paired with AI, Linux stops being blind copy-paste and becomes a live workshop. You feel the real symptom and stay the operator; AI reads `journalctl`, `/proc`, and system configs beside you, turning days of low-level debugging into minutes.
 - **The result:** Friction turns into literacy. Instead of fearing the OS, you gradually understand every layer you live in — kernel, scheduler, firewall, GPU, and desktop — while keeping your time for building software.
 
-_Última revisión: 2026-12-24 04:51 ART_
+_Última revisión: 2026-12-25 09:06 ART_
