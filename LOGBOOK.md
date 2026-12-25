@@ -548,3 +548,18 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
 - **Plasma 6 / KWin:** Uninstalled unused AUR C++ plugin `klassy-bin`; removed orphaned `kdeconnect` applet block from `plasma-org.kde.plasma.desktop-appletsrc`; disabled `Module-bluedevil` (`autoload=false`) in `~/.config/kded6rc` (no Bluetooth hardware on A620M H); installed `/usr/local/bin/titan-kwin-abi-check.sh` + `/etc/pacman.d/hooks/98-kwin-abi-guard.hook` (verified `kwin 6.8.4-3 (6.8)`, `0` broken `.so` plugins).
 - **Verification:** `titan-doctor --fast`: **`32 OK · 0 avisos · 0 fallos`**, `0` failed units (system & user), `NVMe libre: 205G`, `pacman -Dk` clean.
 - **Resultado percibido y nota filosófica:** El sistema se siente notablemente más fluido y rápido, y el mouse viejo recuperó su utilidad práctica a pesar de su desgaste físico. Lección de la jornada: un buen sistema no se logra sumando parches ni capas encima de síntomas, sino quitando ruido, entendiendo la causa raíz y respetando los límites físicos del hardware; menos magia, más ingeniería.
+
+---
+
+## 2026-12-25 — Mouse Hold-and-Select Dropout Fix (`titan-mouse-debounce v4.0`)
+
+- **Evidence (`SIGUSR1` telemetry):** In 11 min after boot (`09:04:10` → `09:15:08`), `Logitech G203 LIGHTSYNC (046d:c092)` `BTN_LEFT` logged `saved=69 (drag=13 click=56 max_gap=66ms)` (up to `110–132ms` previously), while `BTN_RIGHT` and `BTN_MIDDLE` logged `saved=0`.
+- **Root causes found in `v3.0` (`titan-mouse-debounce.c`):**
+  1. Line 385 inside `if (is_release_chatter)` forced `delay_ms = b->click_ms` (`32ms`) unconditionally even when `b->was_drag == true`, collapsing the drag deadline mid-selection on multi-bounce dropouts (`UP` → `<35ms` graze `DOWN..UP` → `40–130ms` dropout).
+  2. `left_drag_ms=95` fell short of observed `110–132ms` mid-drag dropouts.
+  3. Strict drag classification (`drag_hold_ms=180`, `drag_min_motion_hold_ms=65`, `drag_dist=25`) and no promotion for `<28ms` initial-press actuation dropouts dropped short/slow text selections.
+- **Fixes applied (`v4.0`):**
+  - Updated `debouncer_on_event()` to compute sticky `is_drag` / `b->was_drag` before `if (is_release_chatter)`, use `b->was_drag ? b->drag_ms : b->click_ms` in recovery, promote `<28ms` initial-press dropouts to drag on continued cursor motion (`>= drag_dist`) outside gaming mode, and clear `b->was_drag` on release (`EV_KEY 0`).
+  - Calibrated desktop defaults & `~/.config/titan-mouse-debounce.conf` to `left=42/160ms`, `drag_hold=115ms`, `drag_min_motion_hold=48ms`, `drag_dist=10`, `repress_confirm=28ms/8`, `max_click_chain=65ms`, `max_drag_chain=220ms` (`BTN_RIGHT=0/0ms` and gaming profile unchanged).
+  - Added `--selftest` Tests 9 (multi-bounce `>100ms` mid-drag dropout) and 10 (`<28ms` actuation bounce promotion); updated Test 8 to use `cfg.max_click_chain_ms`.
+- **Verification:** Compiled cleanly (`gcc -O2 -Wall -Wextra -Werror`), passed `10/10` `--selftest`, installed atomically, restarted `titan-mouse-debounce.service` (`active`, PID `24619`, attached to `/dev/input/event2` with `left=42/160ms cap=65/220ms drag_hold=115ms drag_dist=10`).

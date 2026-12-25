@@ -24,7 +24,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.local/bin/titan-cachyos-sync` (sincronización de perfil scheduler/rendimiento)
 - `~/.local/bin/mantenimiento` (`mantenimiento-check.timer` lunes 10:00: backup `/etc`, limpieza pacman/journal y chequeo SMART)
 - `~/.local/bin/matrix2040` (orquestador Matrix 2040 // Proyecto Humano Trinity: temas `2040`/`classic`, lockscreen, wallpaper volumétrico y rollback atómico)
-- `~/.local/bin/titan-mouse-debounce` (`v3.0` + `titan-mouse-debounce.service` under `graphical-session.target`: bounded anti-chatter C `evdev`/`uinput` debouncer for Logitech G203 using `uaccess` ACL, `left=32/95ms`, `max_click_chain=55ms`, `max_drag_chain=130ms`, `8/8` `--selftest`; source in `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`)
+- `~/.local/bin/titan-mouse-debounce` (`v4.0` + `titan-mouse-debounce.service` under `graphical-session.target`: bounded anti-chatter C `evdev`/`uinput` debouncer for Logitech G203 using `uaccess` ACL, `left=42/160ms`, `max_click_chain=65ms`, `max_drag_chain=220ms`, `10/10` `--selftest`; source in `~/.local/share/titan-mouse-debounce/titan-mouse-debounce.c`)
 - `~/.local/bin/respaldo-usb`
 - `~/.local/bin/centro_de_control.py` (`v3.1`: accesos directos `[shots]`, `[dl]` y `[ordenar]`)
 
