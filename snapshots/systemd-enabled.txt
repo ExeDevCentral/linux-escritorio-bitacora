@@ -3,11 +3,15 @@ ananicy-cpp.service
 apparmor.service
 blindaje-seguridad.service
 docker.socket
+dracut-initqueue.service
+dracut-shutdown.service
 earlyoom.service
 firewalld.service
 fstrim.timer
 getty@.service
 linux-modules-cleanup.service
+logrotate.timer
+man-db.timer
 NetworkManager-dispatcher.service
 NetworkManager.service
 paccache.timer
@@ -17,9 +21,15 @@ ratbagd.service
 reflector.timer
 remote-fs.target
 scx_loader.service
+systemd-factory-reset.socket
+systemd-pcrextend.socket
 systemd-resolved-monitor.socket
 systemd-resolved.service
 systemd-resolved-varlink.socket
+systemd-storage-block.socket
+systemd-storage-fs.socket
+systemd-sysext.socket
+systemd-sysupdate.socket
 systemd-timesyncd.service
 systemd-userdbd.socket
 
@@ -30,6 +40,8 @@ matrix-auto-backup.timer
 p11-kit-server.socket
 pipewire-pulse.socket
 pipewire.socket
+systemd-ptybrokerd.socket
+systemd-storage-fs.socket
 titan-daily-readme.timer
 titan-git-autopush.timer
 titan-mouse-debounce.service
