@@ -56,6 +56,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
 - `~/.config/btop/{btop.conf,themes/matrix.theme}`, `~/.config/cava/config`, `~/.config/yakuakerc`
 - `~/.config/autostart/org.kde.yakuake.desktop` (Quake-style `F12` dropdown terminal on login)
 - `~/.config/kscreenlockerrc` (`proyecto-humano-trinity-2040.png`)
+- `~/.config/ksplashrc` (`Engine=none`, `Theme=None` — disables post-login `ksplashqml` 2.28s delay)
 - `~/.config/kwinoutputconfig.json` (`HDMI-A-1` `1920x1080@74.99Hz`, `Scale: 1`, `RgbRange: Full`, `PreferEfficiency` 10-bit, `sRGB`)
 - `~/.config/environment.d/20-visual-sharpness.conf` (`FREETYPE_PROPERTIES` stem darkening)
 - `~/.config/fontconfig/fonts.conf` (`Adwaita Sans` UI/web + `JetBrainsMono Nerd Font` monospace + RGB subpixel `hintslight`/`lcddefault`)
@@ -78,9 +79,10 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
   - `98-network-security.conf` — TITAN Security (ICMP/network hardening, `kexec_load_disabled = 1`)
   - `99-ryzen-gaming.conf` — TITAN Performance (Ryzen 5 8500G + TCP BBR/CAKE + Wine/Proton + `ip_forward = 1` for Docker/Hotspot)
 - **Boot / UKI / Dracut (`/etc/kernel/`, `/etc/dracut.conf.d/`):**
-  - `/etc/kernel/cmdline` & `/etc/dracut.conf.d/99-matrix-cmdline.conf` — synchronized full UKI kernel command line (`nowatchdog rw root=UUID=... quiet splash zswap.enabled=0 lsm=landlock,lockdown,yama,integrity,apparmor,bpf`)
+  - `/etc/kernel/cmdline` & `/etc/dracut.conf.d/99-matrix-cmdline.conf` — synchronized full UKI kernel command line (`nowatchdog rw root=UUID=... quiet zswap.enabled=0 lsm=landlock,lockdown,yama,integrity,apparmor,bpf`, without `splash`)
+  - `/etc/dracut.conf.d/90-no-plymouth.conf` & `/etc/dracut.conf.d/eos_amd_amdgpu.conf` — `omit_dracutmodules+=" plymouth "` (`plymouth` uninstalled) and disabled `force_drivers+=" amdgpu "` to eliminate the `2.91s` sequential `dracut-pre-udev` stall and shrink UKIs (`92M/88M → 54.3M/54.2M`)
   - `/etc/kernel/install.conf` (`0644`, `layout=uki`)
-  - `/etc/kernel/install.d/{50-dracut-kifd,50-dracut-fallback,90-loaderentry-kifd,90-loaderentry-fallback}.install -> /dev/null` — masked duplicate non-UKI hooks
+  - `/etc/kernel/install.d/{50-dracut,90-loaderentry,50-dracut-kifd,50-dracut-fallback,90-loaderentry-kifd,90-loaderentry-fallback}.install -> /dev/null` — masked duplicate non-UKI hooks (leaving `50-dracut-uki.install`)
 - **Kernel Modules (`/etc/modprobe.d/`, `/etc/modules-load.d/`):**
   - `8188eu.conf` + `blacklist-rtl8xxxu.conf` — stable USB Wi-Fi driver with power saving disabled (`amdgpu.conf` Overdrive removed 2026-12-24)
   - `blacklist-watchdog.conf` — blocks AMD hardware watchdog (`sp5100_tco`)
@@ -94,6 +96,8 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
   - `/etc/scx_loader/config.toml` — `scx_lavd` with `default_mode = "Auto"`
   - `docker.socket` enabled on demand (`docker.service` / `containerd.service` / `lactd.service` / `clamav-freshclam.service` / `NetworkManager-wait-online.service` disabled; `docker-desktop`, `klassy-bin`, and `kdeconnect` uninstalled 2026-12-24; official `docker-compose` + `docker-buildx` installed)
   - `/usr/local/bin/titan-kwin-abi-check.sh` + `/etc/pacman.d/hooks/98-kwin-abi-guard.hook` — post-upgrade ABI guard for AUR C++ KWin plugins (`kwin`, `plasma-workspace`, `qt6-base`)
+  - `/etc/nvpcr/{cryptsetup,hardware,login,verity}.nvpcr -> /dev/null` & `/etc/systemd/system/{systemd-pcrproduct.service.d,systemd-pcrlogin@.service.d}/skip-if-uninitialized.conf` — disables unused `systemd 263` TPM2 NvPCR host initialization/extension on unencrypted ext4 root without touching UKIs/initrd or wearing fTPM NVRAM
+  - `blindaje-seguridad.service` (`Type=exec`, `Nice=5`, `RemainAfterExit=yes`) & `/etc/systemd/system/linux-modules-cleanup.service.d/idle-boot.conf` (`Type=exec`, `IOSchedulingClass=idle`, `Nice=19`) — removes boot-time critical-chain blocking and I/O contention (`0` ordering cycles)
 - **udev Rules (`/etc/udev/rules.d/`):**
   - `51-microcontrollers-mtk.rules` — ESP32 / CP210x / MediaTek
   - `60-nvme-performance.rules` — `ENV{DEVTYPE}=="disk"`, `scheduler=none`, `read_ahead_kb=256`, `rq_affinity=2`
@@ -101,7 +105,7 @@ Verified map of custom scripts, symlinks, system configurations, and unorganized
   - `70-titan-uinput.rules` — non-root `/dev/uinput` and G203 (`046d:c092`) `uaccess` ACL for `titan-mouse-debounce` (keyboards stay `root:input 0660`)
   - `99-logitech-c310.rules` — automatic configuration for Logitech C310 webcam
 - **Networking (`/etc/NetworkManager/conf.d/`):**
-  - `00-mac-randomization.conf`
+  - `00-mac-randomization.conf` — `wifi.scan-rand-mac-address=no` (avoids `5.32s` synchronous `8188eu` stall during `NetworkManager` startup; keeps `cloned-mac-address=stable` for client connections)
   - `dns.conf` — `dns=systemd-resolved`
 
 ---

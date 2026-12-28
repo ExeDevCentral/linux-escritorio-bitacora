@@ -3,7 +3,7 @@
 Technical documentation of kernel hardening, network privacy, firewall rules, and access controls deployed on EndeavourOS.
 
 - **Master script:** `~/.local/bin/blindaje-seguridad` (installed at `/usr/local/bin/titan-blindaje-root.sh`)
-- **Boot persistence:** `/etc/systemd/system/blindaje-seguridad.service` (`enabled`, `Type=oneshot`, `After=firewalld.service NetworkManager.service systemd-resolved.service`)
+- **Boot persistence:** `/etc/systemd/system/blindaje-seguridad.service` (`enabled`, `Type=exec`, `Nice=5`, `RemainAfterExit=yes`, `After=firewalld.service NetworkManager.service systemd-resolved.service`)
 
 ---
 
@@ -47,7 +47,7 @@ Verified status: `running`.
 
 ## 3. MAC Address Privacy (`/etc/NetworkManager/conf.d/00-mac-randomization.conf`)
 
-- `wifi.scan-rand-mac-address=yes` (randomized MAC during Wi-Fi scans).
+- `wifi.scan-rand-mac-address=no` (avoids 5.32s synchronous 8188eu USB eFuse stall before NetworkManager D-Bus registration; `wlan0` operates strictly as Hotspot with permanent MAC, while client connections retain `cloned-mac-address=stable`).
 - `wifi.cloned-mac-address=stable` and `ethernet.cloned-mac-address=stable`.
 - `Hotspot` profile (`RTL8188EUS` adapter) pinned to `permanent` MAC and `nm-shared` zone to prevent client disconnects.
 

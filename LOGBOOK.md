@@ -563,3 +563,30 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
   - Calibrated desktop defaults & `~/.config/titan-mouse-debounce.conf` to `left=42/160ms`, `drag_hold=115ms`, `drag_min_motion_hold=48ms`, `drag_dist=10`, `repress_confirm=28ms/8`, `max_click_chain=65ms`, `max_drag_chain=220ms` (`BTN_RIGHT=0/0ms` and gaming profile unchanged).
   - Added `--selftest` Tests 9 (multi-bounce `>100ms` mid-drag dropout) and 10 (`<28ms` actuation bounce promotion); updated Test 8 to use `cfg.max_click_chain_ms`.
 - **Verification:** Compiled cleanly (`gcc -O2 -Wall -Wextra -Werror`), passed `10/10` `--selftest`, installed atomically, restarted `titan-mouse-debounce.service` (`active`, PID `24619`, attached to `/dev/input/event2` with `left=42/160ms cap=65/220ms drag_hold=115ms drag_dist=10`).
+
+---
+
+## 2026-12-28 — systemd 263 TPM2 NvPCR Post-Initrd Failure Fix (`sys=4 → 0`)
+
+- **Symptom:** Monday `10:00` `mantenimiento-check.timer` (`~/.local/bin/mantenimiento check`) fired `MATRIX // mantenimiento • unidades fallidas: sys=4 user=0` (`updates=0 failed=4/0 pacnew=0 huerfanos=0 disco=55% cache=13010M`) for `systemd-tpm2-setup-early.service`, `systemd-pcrproduct.service`, `systemd-pcrlogin@958.service`, and `systemd-pcrlogin@1000.service`.
+- **Root cause:** After `systemd 262.3-1 → 263-1` (`2026-12-26 08:12`), booting UKIs via `systemd-stub` with AMD fTPM 2.0 active (`tpm_crb_acpi MSFT0101:00`) sets `ConditionSecurity=measured-os`. `dracut 113_eos-1` includes `11systemd-pcrextend` (`systemd-pcrnvdone.service` + `/usr/lib/nvpcr/*.nvpcr`) but omits `73tpm2-tss` (requires `tpm2` from uninstalled `tpm2-tools`), leaving NvPCRs uninitialized outside the initrd. In `systemd 263`, `--graceful` no longer ignores uninitialized NvPCRs post-initrd (`status=1/FAILURE`: `NvPCRs can only be initialized in the initrd` and `NvPCR 'hardware'/'login' is not initialized, cannot extend it`).
+- **Fix applied (zero `/efi`, `dracut`, `kernel-install`, `bootctl`, or `sbctl` writes):**
+  - Masked `/etc/nvpcr/{cryptsetup,hardware,login,verity}.nvpcr -> /dev/null` (`systemd-tpm2-setup` honors `CONF_FILES_FILTER_MASKED` via `conf_files_list_nulstr(..., 0xfa)`, keeps SRK export intact, and avoids unused fTPM NVRAM wear on unencrypted `ext4` root).
+  - Added `ConditionPathExists=/run/systemd/nvpcr/hardware` in `/etc/systemd/system/systemd-pcrproduct.service.d/skip-if-uninitialized.conf` and `ConditionPathExists=/run/systemd/nvpcr/login` in `/etc/systemd/system/systemd-pcrlogin@.service.d/skip-if-uninitialized.conf` (`0755`/`0644`, avoiding `UnitMasked` D-Bus errors from `systemd-logind`).
+  - Ran `systemctl daemon-reload`, `systemctl reset-failed`, `/usr/lib/systemd/systemd-tpm2-setup --early=yes --graceful`, and started the three measurement units.
+- **Verification:** `systemctl --failed` (`0`), `systemctl --user --failed` (`0`), `/usr/lib/systemd/systemd-tpm2-setup --early=yes --graceful` exited `0`, and `~/.local/bin/mantenimiento check` logged `updates=3 failed=0/0 pacnew=0 huerfanos=0 disco=55% cache=12991M`.
+
+---
+
+## 2026-12-28 — Boot Speed Optimization & `PROJECT ZION` Plymouth Removal
+
+- **Baseline (`systemd-analyze` / `journalctl -b -o short-monotonic`):** `kernel (3.999s) + initrd (5.843s) + userspace (8.319s) = ~18.16s` to `plasmalogin`, plus `+2.28s` post-login `ksplashqml` delay.
+- **Bottlenecks removed:**
+  1. **Plymouth (`PROJECT ZION // MATRIX OS v3.1`):** Uninstalled `plymouth 26.134.222-3` (`-2.21 MiB`), removed `splash` from `/etc/kernel/cmdline`, `/etc/dracut.conf.d/99-matrix-cmdline.conf`, and `~/.local/bin/reparar-linux`, added `/etc/dracut.conf.d/90-no-plymouth.conf` (`omit_dracutmodules+=" plymouth "`), disabled `force_drivers+=" amdgpu "` in `/etc/dracut.conf.d/eos_amd_amdgpu.conf` (eliminating `2.911s` sequential `dracut-pre-udev` stall, `433ms` `plymouth-start`, `~100ms` `optc314_disable_crtc` `REG_WAIT` timeout, and `148ms` `plymouth-quit-wait`; `amdgpu` now loads in parallel via `udev`).
+  2. **UKI pipeline dedup & rebuild:** Masked `/etc/kernel/install.d/{50-dracut,90-loaderentry}.install -> /dev/null` (leaving `50-dracut-uki.install`), backed up and rebuilt both UKIs via `kernel-install add`, signed via `sbctl`, and verified strictly read-only (`python3` PE32+ `Security Directory` + `.cmdline`):
+     - `68d2576fbfae4bdf976f4dc7854d0f10-7.3.11-arch1-2.efi`: `92 MiB → 54.3 MiB` (`-37.7 MiB`, `sig=(56939008+2104<=56941112)`)
+     - `68d2576fbfae4bdf976f4dc7854d0f10-6.18.71-2-lts.efi`: `88 MiB → 54.2 MiB` (`-33.8 MiB`, `sig=(56834560+2104<=56836664)`)
+  3. **`NetworkManager` / `8188eu` `5.32s` stall:** Set `wifi.scan-rand-mac-address=no` in `/etc/NetworkManager/conf.d/00-mac-randomization.conf` and `~/.local/bin/blindaje-seguridad` (`/usr/local/bin/titan-blindaje-root.sh`), retaining `wifi.cloned-mac-address=stable` and `ethernet.cloned-mac-address=stable` (`wlan0` runs solely as Hotspot with permanent MAC).
+  4. **Critical-chain unblocking (`0` ordering cycles):** Switched `blindaje-seguridad.service` to `Type=exec` / `Nice=5` / `RemainAfterExit=yes` (`-699ms` off `multi-user.target`) and added `/etc/systemd/system/linux-modules-cleanup.service.d/idle-boot.conf` (`Type=exec`, `IOSchedulingClass=idle`, `Nice=19`).
+  5. **Post-login KDE splash:** Created `~/.config/ksplashrc` (`Engine=none`, `Theme=None`), removing the `2.28s` `ksplashqml` delay (`plasmashell` starts in `497ms`).
+- **Verification:** `systemd-analyze verify` (`0` ordering cycles), `sbctl verify` (`BOOTX64.EFI`, `systemd-bootx64.efi`, and both UKIs `✓ signed`; pre-existing unused `/efi/EFI/systemd/systemd-boot-fallbackx64.efi` left untouched), `titan-doctor --fast` (`31 OK · 1 aviso ~/.cache/yay · 0 fallos`), `0` failed units (system & user).
