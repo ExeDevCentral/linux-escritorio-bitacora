@@ -210,7 +210,6 @@ plasma-pa
 plasma-systemmonitor
 plasma-workspace
 plocate
-plymouth
 pnpm
 poppler-glib
 powerdevil
