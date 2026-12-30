@@ -3,7 +3,7 @@
  *  LINUX_DESKTOP(7)           SYSTEM LOGBOOK & FIXES           LINUX_DESKTOP(7)
  *
  *  FILE:    README.md
- *  HOST:    EndeavourOS (Arch Linux) // Kernel 7.3.9-arch1-1 (+ LTS 6.18.70-1) // x86_64
+ *  HOST:    EndeavourOS (Arch Linux) // Kernel 7.3.11-arch1-2 (+ LTS 6.18.71-2) // x86_64
  *  ARCH:    AMD Ryzen 5 8500G (5.08 GHz) + Radeon 740M (2799 MHz, 4GB UMA) + 32GB DDR5-6000
  *  SCHED:   sched_ext scx_lavd 1.1.5 (Auto) + ananicy-cpp + /dev/ntsync
  *  AUTHOR:  Exequiel Echevarria <ExeDevCentral>
@@ -18,7 +18,7 @@
 
 ```text
 +------------------------------------------------------------------------------+
-|  COMPATIBILITY & FIXES MATRIX  [ VERIFIED: 2026-12-23 ]                      |
+|  COMPATIBILITY & FIXES MATRIX  [ VERIFIED: 2026-12-30 ]                      |
 +--------------------+----------------------------------+----------------------+
 | SUBSYSTEM          | HARDWARE / STACK                 | STATUS & FIX         |
 +--------------------+----------------------------------+----------------------+
@@ -41,11 +41,11 @@
 +--------------------+----------------------------------+----------------------+
 | [07] HARDENING     | TITAN Suite + AppArmor + earlyoom| [OK] DROP + uaccess  |
 +--------------------+----------------------------------+----------------------+
-| [08] BOOT / UKI    | systemd-boot + dracut UKI (x2)   | [FX] root=UUID guard |
-|                    | 7.3.9-arch1-1 & 6.18.70-1-lts    |      + masked kifd   |
+| [08] BOOT / UKI    | systemd-boot + dracut UKI (x2)   | [OK] initrd 1.30s +  |
+|                    | 7.3.11-arch1-2 & 6.18.71-2-lts   |      O_RDONLY PE chk |
 +--------------------+----------------------------------+----------------------+
-| [09] RESCUE USB    | Ventoy v4.0 "Conecto y Anda"     | [OK] Auto-Boot 4s +  |
-|                    | REPARAR.sh 1-Clic + KDE Live     |      autorun0 + SHA  |
+| [09] RESCUE USB    | Ventoy v4.1 "Conecto y Anda"     | [OK] 200M Offline +  |
+|                    | REPARAR.sh 1-Clic + KDE Live     |      42/42 SHA-256   |
 +--------------------+----------------------------------+----------------------+
 | [10] VISUAL / UI   | KDE Plasma 6.8 + XWayland 26.1   | [OK] 75Hz 1:1 sRGB + |
 |                    | Matrix 2040 + FreeType SD + DDC  |      VA-API + Deband |
@@ -56,7 +56,7 @@
 
 | File | Description |
 | --- | --- |
-| [LOGBOOK.md](LOGBOOK.md) | Complete chronological engineering timeline (`Oct 21 – Dec 23, 2026`), forensic debugging sessions, regressions, and verified fixes. |
+| [LOGBOOK.md](LOGBOOK.md) | Complete chronological engineering timeline (`Oct 21 – Dec 30, 2026`), forensic debugging sessions, regressions, and verified fixes. |
 | [UPSTREAM_BUG_REPORT_MESA_16959.md](UPSTREAM_BUG_REPORT_MESA_16959.md) | Upstream triage & ready-to-file bug reports for **Mesa GitLab `#16959`** (`VK_AMD_anti_lag` / `vk_frame_pacer` 20 FPS stall) and **Valve `Dota-2`**. |
 | [SECURITY.md](SECURITY.md) | 8-layer TITAN security architecture (`sysctl`, `firewalld` DROP, DNS-over-TLS, MAC randomization, Docker isolation, AppArmor, ClamAV). |
 | [INVENTORY.md](INVENTORY.md) | Verified map of `~/.local/bin/` automation scripts, user symlinks, XDG paths, and `/etc/` kernel/udev overrides. |
@@ -76,9 +76,9 @@
 struct system_state {
     const char *distro;       /* "EndeavourOS (Arch Linux, BUILD_ID=2026.08.15)" */
     const char *installed_at; /* "2026-10-21 17:56 -03" */
-    const char *kernel;       /* "7.3.9-arch1-1 (+ linux-lts 6.18.70-1 fallback UKI)" */
+    const char *kernel;       /* "7.3.11-arch1-2 (+ linux-lts 6.18.71-2 fallback UKI)" */
     const char *scheduler;    /* "sched_ext scx_lavd 1.1.5 (Auto) + ananicy-cpp" */
-    const char *desktop;      /* "KDE Plasma 6.8 / Wayland + XWayland 26.1 (RGB Full + 10-bit Direct Scanout)" */
+    const char *desktop;      /* "KDE Plasma 6.8.4 / Wayland + XWayland 26.1 (RGB Full + 10-bit Direct Scanout)" */
     const char *cpu_gpu;      /* "AMD Ryzen 5 8500G (5.08 GHz) / Radeon 740M (2799 MHz, Mesa 26.3.3)" */
     const char *memory;       /* "32 GiB DDR5-6000 (28 GiB OS + 4 GiB UMA VRAM) + 13.5 GiB ZRAM" */
     const char *storage;      /* "/dev/nvme0n1p2 - 467 GiB NVMe PCIe 4.0" */

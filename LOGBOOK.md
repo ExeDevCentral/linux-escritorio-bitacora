@@ -566,6 +566,17 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
 
 ---
 
+## 2026-12-26 — 261-Pkg Upgrade, Cgroup Isolation & UKI `objcopy` Boot Brick RCA
+
+- **Upgrade & resource isolation (`08:12`):** Upgraded 261 pkgs (~3 GiB) to `linux 7.3.11-arch1-2`, `linux-lts 6.18.71-2`, and `systemd 263-1`. Fixed post-upgrade `systemd-userdbd` `start-limit-hit`, regenerated live `depmod -a` after `kernel-install remove` wiped `modules.dep*`, and fixed `LoaderEntries` EFI-var false-positive orphan UKI warnings in `actualizar-todo`/`titan-doctor`. Enabled `MGLRU` (`lru_gen/enabled=0x0007`, `min_ttl_ms=1000`), tuned `titan-recursos` cgroup limits (`app-firefox` RSS `5.62 GB → 4.28 GB`, `CPUWeight=15`, `MemoryHigh=4G`), set `baloofilerc` to basic indexing, and paused shader wallpapers on `titan-game-active`.
+- **Critical boot brick RCA (`08:30 → 11:47`):**
+  - `reparar-linux` ran `objcopy --dump-section .cmdline="$tmp" "$uki"` **without an `OUTFILE`**. GNU `objcopy` with a single file rewrites `INFILE` in-place, stripping the `sbctl` Authenticode `WIN_CERTIFICATE` trailer while leaving PE32+ `OptionalHeader.DataDirectory[4]` (`Security Directory`) pointing **past `EOF`**.
+  - AMI Aptio V / EDK2 (`PeCoffLoaderGetImageInfo()`) rejects out-of-bounds `Security Directory` with `Load Error` even with Secure Boot disabled, bricking both `7.3.11-arch1-2.efi` and `6.18.71-2-lts.efi`.
+  - Rescue USB (`REPARAR.sh` / `RESCATE_UNIVERSAL.sh`) carried the same single-arg `objcopy` bug, re-corrupting the rebuilt UKI at `11:34` until manual regeneration at `11:47`.
+- **Permanent fix & Rescue USB v4.1:** Replaced all `objcopy` UKI reads with strict `O_RDONLY` `python3` PE32+ validation (`is_valid_pe_file()` checking `Security Directory <= fsize`) across host and USB scripts; added 200 MiB offline EFI/kernel/net kit (`linux 7.3.11`, `systemd 263`, `dracut 113`, `amd-ucode`, `dkms`) to Ventoy (`42/42` SHA-256 verified); codified zero-`objcopy`-on-`/efi` rule in `lessons.md`.
+
+---
+
 ## 2026-12-28 — systemd 263 TPM2 NvPCR Post-Initrd Failure Fix (`sys=4 → 0`)
 
 - **Symptom:** Monday `10:00` `mantenimiento-check.timer` (`~/.local/bin/mantenimiento check`) fired `MATRIX // mantenimiento • unidades fallidas: sys=4 user=0` (`updates=0 failed=4/0 pacnew=0 huerfanos=0 disco=55% cache=13010M`) for `systemd-tpm2-setup-early.service`, `systemd-pcrproduct.service`, `systemd-pcrlogin@958.service`, and `systemd-pcrlogin@1000.service`.
@@ -590,3 +601,57 @@ Atomic pre-change backups archived in `~/.config/visual-upgrade-backup-2026-12-1
   4. **Critical-chain unblocking (`0` ordering cycles):** Switched `blindaje-seguridad.service` to `Type=exec` / `Nice=5` / `RemainAfterExit=yes` (`-699ms` off `multi-user.target`) and added `/etc/systemd/system/linux-modules-cleanup.service.d/idle-boot.conf` (`Type=exec`, `IOSchedulingClass=idle`, `Nice=19`).
   5. **Post-login KDE splash:** Created `~/.config/ksplashrc` (`Engine=none`, `Theme=None`), removing the `2.28s` `ksplashqml` delay (`plasmashell` starts in `497ms`).
 - **Verification:** `systemd-analyze verify` (`0` ordering cycles), `sbctl verify` (`BOOTX64.EFI`, `systemd-bootx64.efi`, and both UKIs `✓ signed`; pre-existing unused `/efi/EFI/systemd/systemd-boot-fallbackx64.efi` left untouched), `titan-doctor --fast` (`31 OK · 1 aviso ~/.cache/yay · 0 fallos`), `0` failed units (system & user).
+
+---
+
+## 2026-12-30 — Wired NIC (`r8169` / `enp5s0`) Forensic Audit & NetworkManager Fix
+
+- **Layer-1 root cause:** `r8169` (Realtek RTL8168h) logged >15 consecutive carrier flaps (`Link Up/Down`), `rx_errors=2`, `align_errors=1`, and forced link downshift (`1Gbps → 100Mbps → 10Mbps/Full`) — physical Cat5e/RJ45 pair or modem LAN port degradation.
+- **Software misconfigurations identified (6):**
+  1. `ethernet.cloned-mac-address=stable` (`4e:3e:fa:bf:c1:50`) broke residential modem DHCP/ARP state across reboots.
+  2. Duplicate NM profile (`Wired connection 1` vs `Conexión cableada 1`).
+  3. Strict DoT without SNI stalled DNS on brief modem port-853 drops.
+  4. `98-network-security.conf` (`rp_filter=1`, `log_martians=1`) clashed with `wlan0` Hotspot (`10.42.0.0/24`), causing `2,355+` RX drops and martian log floods.
+  5. Unbounded `CAKE` (`bandwidth unlimited`) + `txqueuelen=2000` in `20-titan-wired-ultra.sh` degraded BBR pacing (`fq` + `1000` preferred).
+  6. `RPS=fff` across all 12 threads on hybrid Zen 4 + Zen 4c (`Ryzen 5 8500G`) induced L3/cache bounce on a single-queue 1GbE NIC.
+- **Applied live (user/NM):** Purged duplicate profile, restored permanent hardware MAC (`10:ff:e0:8c:9e:e9`), enabled Cloudflare DoT with explicit SNI (`1.1.1.1#cloudflare-dns.com`, `dns-over-tls=1`), `ipv4.dhcp-timeout=15`, `autoconnect-retries=0`. Verified `1000Mb/s Full`, `0%` loss, `0.55 ms` gateway / `8.2 ms` `1.1.1.1`. Root sysctl/dispatcher patch (`rp_filter=2`, `fq pacing`, `RPS=0`) staged in `titan-wired-repair.sh`.
+
+---
+
+## Weekly Engineering Retrospective (`2026-12-23 – 2026-12-30`)
+
+### 1. System Delta Snapshot
+
+| Metric / Subsystem | Baseline (`Dec 23`) | Current (`Dec 30`) | Delta / Outcome |
+| --- | --- | --- | --- |
+| **Kernels (UKI)** | `7.3.9-arch1-1` / `6.18.70-1-lts` | `7.3.11-arch1-2` / `6.18.71-2-lts` | Upgraded + `sbctl` signed |
+| **Systemd / Plasma** | `systemd 262.3` / `Plasma 6.8` | `systemd 263-1` / `Plasma 6.8.4` | `0` failed units (sys & user) |
+| **`initrd` boot time** | `5.843s` | `1.302s` | **`-4.541s` (`-77.7%`)** |
+| **UKI binary size** | `92 MiB` / `88 MiB` | `54.3 MiB` / `54.2 MiB` | **`-71.5 MiB`** ESP reclaimed |
+| **Container runtime** | `docker-desktop` (`1.91 GiB`) | Native `docker` + `compose` + `buildx` | **`-1.82 GiB`**, `0` boot noise |
+| **Input stack** | `debounce v1` (`nice 0`), `kitty` | `debounce v4.0` (`10/10` tests), `konsole` | Zero drag drops, `0` XWayland stalls |
+| **Rescue USB** | Ventoy `v4.0` (`objcopy` bug) | Ventoy `v4.1` (`O_RDONLY` PE + 200M kit) | `42/42` SHA-256 verified |
+
+### 2. Hard-to-Detect Bugs (High Diagnostic Cost)
+- **`objcopy --dump-section` in-place UKI corruption:** Silent PE32+ `Security Directory` EOF truncation broke UEFI firmware loading (`AMI Aptio V`) even with Secure Boot OFF; masked further because the rescue USB carried the identical bug.
+- **`systemd 263` NvPCR post-initrd regression:** `dracut` shipped `11systemd-pcrextend` without `73tpm2-tss` (`tpm2-tools` absent); `--graceful` stopped ignoring uninitialized NvPCRs post-initrd, surfacing as 4 delayed unit failures on Monday timer check.
+- **Compound input latency & debouncer state-machine flaws:** `XwaylandEavesdrops=All` silently filled `Xwayland` `Send-Q` to `1.04 MiB` on `nice +16` Steam processes, while `titan-mouse-debounce` v2/v3 introduced sticky releases (`bridged_this_press`) and mid-drag collapse (`is_release_chatter` forcing `click_ms`).
+- **Layered Layer-1 + Layer-3 Ethernet failure:** `ethernet.cloned-mac-address=stable` + `rp_filter=1` (`2,355+` RX drops against `wlan0` Hotspot) masked underlying `r8169` physical cabling downshifts (`1G → 100M/10M`).
+
+### 3. Fast-to-Isolate Issues (Low Diagnostic Cost)
+- **`LoaderEntries` EFI var stale snapshot:** False-positive orphan UKI alerts after live kernel upgrades (fixed by auditing `/efi/EFI/Linux/` directly).
+- **Live `modules.dep*` removal:** `kernel-install remove` broke `libkmod`/`lspci` mid-session (`depmod -a` recovery).
+- **Boot & login splash overhead:** `plymouth` + `force_drivers+=" amdgpu "` (`2.91s` sequential `dracut-pre-udev` stall) and `ksplashqml` (`2.28s` post-login block) cleanly isolated via `systemd-analyze` / monotonic journal.
+- **Bloat & dead stubs:** `docker-desktop` (`6,759` journal lines), `kdeconnect` broken `/usr/bin/false` D-Bus stub (8 login failures), `NetworkManager-wait-online` (`+5.12s`), and `clamav-freshclam` without `clamd`.
+
+### 4. What Worked Well (Engineering Wins)
+- **Subtractive optimization:** Removing Plymouth, forced `amdgpu` initrd preload, `docker-desktop`, `kdeconnect`, and duplicate `dracut` hooks delivered the largest measurable gains (`-77.7%` initrd, `-71.5 MiB` ESP, `0` failed units).
+- **Formalized testing & ABI guards:** Adding `10/10` deterministic `--selftest` cases (`-Werror`) to `titan-mouse-debounce v4.0`, `O_RDONLY` PE32+ signature verification, and `98-kwin-abi-guard.hook` turned recurring breakages into automated gates.
+- **Workload isolation (`MGLRU` + cgroups):** `titan-recursos` cut live Firefox RSS `5.62 GB → 4.28 GB` under concurrent gaming without OOM kills or frame pacing drops.
+- **Self-contained offline rescue:** Ventoy `v4.1` now validates PE32+ read-only and carries full offline `linux`/`systemd`/`dracut`/`amd-ucode` packages.
+
+### 5. What Went Wrong (Regressions & Anti-Patterns)
+- **Destructive inspection tooling:** Running mutating `objcopy` against live `/efi` binaries caused a full dual-kernel boot outage (`Dec 26`); permanently banned in `lessons.md`.
+- **Reactive micro-patching on input state machines:** Shipping `v2` and `v3` debouncer tweaks before modeling multi-bounce invariants caused user-facing regressions (1s sticky click, broken text selection).
+- **Blindly applied "tuning" cargo-cults:** `RPS=fff` on hybrid Zen 4/4c cores, unbounded `CAKE` over BBR, `ethernet.cloned-mac-address=stable` on a home LAN, and strict `rp_filter=1` on a local AP host all degraded stability instead of improving it.
+- **Layered cosmetic/hook cruft:** Stacking Plymouth + forced early KMS + unmasked duplicate `kernel-install` hooks silently doubled UKI size and slowed boot by >4.5s.
