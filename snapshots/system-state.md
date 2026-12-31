@@ -1,8 +1,8 @@
 # Estado Diario del Sistema — EndeavourOS
 
-- **Fecha:** `2026-12-30 11:34 -03`
+- **Fecha:** `2026-12-31 11:38 -03`
 - **Kernel:** `7.3.11-arch1-2`
-- **Disco `/`:** 245G/467G (56%, 199G libres)
+- **Disco `/`:** 246G/467G (56%, 198G libres)
 - **Disco `/efi`:** 110M/2.0G (6%, 1.9G libres)
 - **Paquetes:** `298` oficiales · `20` AUR · `1` Flatpak · `0` huérfanos
 - **Unidades fallidas:** sistema=`0` · usuario=`0`
